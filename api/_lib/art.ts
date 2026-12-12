@@ -124,9 +124,9 @@ export async function addPicture(
 }
 
 /**
- * Rewrites config/version.json, a tiny marker the TV checks every few seconds straight from the Blob
- * store (no function call). When it changes, the TV fetches the feed and shows the newest picture at once.
- * A rewrite reads back immediately, so this is what makes submissions appear in real time.
+ * Rewrites config/version.json, a tiny marker the TV checks every few seconds through /api/version.
+ * When it changes, the TV fetches the feed and shows the newest picture at once, which is what makes
+ * submissions appear in real time.
  */
 export async function bumpVersion(latest = ""): Promise<void> {
   await put("config/version.json", JSON.stringify({ v: Date.now(), latest }), {
