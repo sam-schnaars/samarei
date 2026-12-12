@@ -8,7 +8,7 @@
 // images/<id>-<random>.jpg for the picture and items/<id>.json for its details.
 // Anyone can also send a picture through /api/submit (the samarei.com/submit page).
 import { del, list } from "@vercel/blob";
-import { addPicture, allItems, auth, clean, decodeBase64, download, json } from "./_lib/art.js";
+import { addPicture, allItems, auth, bumpVersion, clean, decodeBase64, download, json } from "./_lib/art.js";
 
 export async function GET(request: Request): Promise<Response> {
   if (!auth(request, false)) return json({ error: "unauthorized" }, 401);
@@ -54,5 +54,6 @@ export async function DELETE(request: Request): Promise<Response> {
   if (!item) return json({ error: "no picture with that id" }, 404);
   const itemBlob = (await list({ prefix: `items/${id}.json` })).blobs[0];
   await del([item.image, ...(itemBlob ? [itemBlob.url] : [])]);
+  await bumpVersion();   // the TV drops it within seconds
   return json({ removed: id });
 }

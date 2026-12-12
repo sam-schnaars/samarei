@@ -1,14 +1,15 @@
-// Public art submissions (samarei.com/submit). Anything sent here goes straight onto Sam's TV, so it is
-// guarded: a hidden honeypot field, a minimum time on the form, 3 pictures per person per hour, 40 per
-// day overall, and a pause switch on the private review page (samarei.com/tv-art).
+// Public art submissions (samarei.com/submit). Anything sent here goes straight onto Sam's TV within a
+// few seconds (see bumpVersion), so it is guarded: a hidden honeypot field, a minimum time on the form,
+// 60 pictures per person per hour, 1,000 a day overall as a flood stop, and a pause switch on the
+// private review page (samarei.com/tv-art).
 //
 //   GET   /api/submit                       { open: boolean }
 //   POST  /api/submit                       { imageBase64 | imageUrl, title, artist?, name?, website, startedAt }
 //   PATCH /api/submit  (Bearer write token) { paused: boolean }
 import { addPicture, allItems, auth, clean, decodeBase64, download, ipHash, json, readConfig, writeConfig } from "./_lib/art.js";
 
-const PER_PERSON_PER_HOUR = 3;
-const PER_DAY = 40;
+const PER_PERSON_PER_HOUR = 60;
+const PER_DAY = 1000;
 const MIN_FORM_MS = 3_000;
 
 export async function GET(): Promise<Response> {
@@ -46,7 +47,7 @@ export async function POST(request: Request): Promise<Response> {
   const now = Date.now();
   const recent = (await allItems()).filter((i) => i.submittedBy !== undefined);
   if (recent.filter((i) => i.ipHash === who && now - Date.parse(i.addedAt) < 3_600_000).length >= PER_PERSON_PER_HOUR) {
-    return json({ error: "That's three pictures this hour. Come back in a bit." }, 429);
+    return json({ error: "That's 60 pictures this hour. Give the TV a breather and try again soon." }, 429);
   }
   if (recent.filter((i) => now - Date.parse(i.addedAt) < 86_400_000).length >= PER_DAY) {
     return json({ error: "The TV has had enough art for today. Try again tomorrow." }, 429);
@@ -69,7 +70,7 @@ export async function POST(request: Request): Promise<Response> {
       submittedBy: name,
       ipHash: who,
     });
-    return json({ ok: true, title: item.title }, 201);
+    return json({ ok: true, id: item.id, title: item.title }, 201);
   } catch {
     return json({ error: "That file isn't an image the TV can show." }, 422);
   }

@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 type Status =
   | { kind: "idle" }
   | { kind: "sending" }
-  | { kind: "sent"; title: string }
+  | { kind: "sent"; title: string; id?: string }
   | { kind: "error"; message: string };
 
 /** Shrinks a picture to at most 1920px on its long side and re-encodes it as JPEG (drops location data). */
@@ -98,7 +98,7 @@ export default function SubmitArt() {
         setStatus({ kind: "error", message: data.error ?? "Something went wrong. Try again." });
         return;
       }
-      setStatus({ kind: "sent", title });
+      setStatus({ kind: "sent", title, id: data.id });
     } catch {
       setStatus({ kind: "error", message: "Couldn't reach the server. Check your connection and try again." });
     }
@@ -130,8 +130,7 @@ export default function SubmitArt() {
 
       {status.kind === "sent" ? (
         <div className="mt-10 p-6 border border-gray-300 rounded-lg">
-          <p className="text-2xl italic">“{status.title}” is on its way.</p>
-          <p className="mt-2 text-gray-600">It should be on the TV in a few minutes. Thank you.</p>
+          <OnTheTv title={status.title} id={status.id} />
           <button onClick={reset} className="mt-6 bg-black text-white py-2 px-6 rounded-full">
             Send another
           </button>
@@ -233,5 +232,52 @@ export default function SubmitArt() {
       )}
     </div>
     </div>
+  );
+}
+
+type TvState = "waiting" | "shown" | "later";
+
+/**
+ * After sending: asks the server every 2 seconds whether the TV has put the picture on screen (the TV
+ * reports it through /api/shown), for up to a minute and a half.
+ */
+function OnTheTv({ title, id }: { title: string; id?: string }) {
+  const [state, setState] = useState<TvState>(id ? "waiting" : "later");
+
+  useEffect(() => {
+    if (!id) return;
+    let stopped = false;
+    const started = Date.now();
+    const check = async () => {
+      if (stopped) return;
+      try {
+        const r = await fetch(`/api/shown?id=${encodeURIComponent(id)}`);
+        if (r.ok && (await r.json()).shown) {
+          setState("shown");
+          return;
+        }
+      } catch {
+        // keep trying until the time runs out
+      }
+      if (Date.now() - started > 90_000) setState("later");
+      else window.setTimeout(check, 2000);
+    };
+    check();
+    return () => {
+      stopped = true;
+    };
+  }, [id]);
+
+  return (
+    <>
+      <p className="text-2xl italic">
+        {state === "shown" ? `“${title}” is on the TV now.` : `“${title}” is on its way.`}
+      </p>
+      <p className="mt-2 text-gray-600" aria-live="polite">
+        {state === "waiting" && "Sending it to the TV…"}
+        {state === "shown" && "Go look. Thank you."}
+        {state === "later" && "It's in the rotation and will show up the next time the TV is on its home screen or screensaver."}
+      </p>
+    </>
   );
 }

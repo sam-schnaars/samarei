@@ -1,6 +1,6 @@
 // Shared by /api/art (Sam's agents and the TV) and /api/submit (the public form). Files under api/_lib
 // are not deployed as routes.
-import { list, put } from "@vercel/blob";
+import { head, list, put } from "@vercel/blob";
 import sharp from "sharp";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
@@ -119,7 +119,46 @@ export async function addPicture(
     contentType: "application/json",
     addRandomSuffix: false,
   });
+  await bumpVersion(id);
   return item;
+}
+
+/**
+ * Rewrites config/version.json, a tiny marker the TV checks every few seconds straight from the Blob
+ * store (no function call). When it changes, the TV fetches the feed and shows the newest picture at once.
+ * A rewrite reads back immediately, so this is what makes submissions appear in real time.
+ */
+export async function bumpVersion(latest = ""): Promise<void> {
+  await put("config/version.json", JSON.stringify({ v: Date.now(), latest }), {
+    access: "public",
+    contentType: "application/json",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    cacheControlMaxAge: 60,
+  });
+}
+
+/** The TV reports a new picture is on screen, so the submit page can say "On the TV now". */
+export async function markShown(id: string): Promise<void> {
+  await put(`shown/${id}.json`, JSON.stringify({ at: new Date().toISOString() }), {
+    access: "public",
+    contentType: "application/json",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+  });
+}
+
+export async function wasShown(id: string): Promise<boolean> {
+  try {
+    await head(`shown/${id}.json`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function validId(id: string): boolean {
+  return /^[a-z0-9]+-[a-f0-9]{6}$/.test(id);
 }
 
 type SubmitConfig = { paused: boolean };
