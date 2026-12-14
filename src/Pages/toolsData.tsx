@@ -1,7 +1,8 @@
 import React from "react";
 import Spinning3DObject from "./3dVectors";
 import JeanModelWithFixedLayout from "./JeanModelVisual";
-import GroqPage from "./GroqPage";
+import SynonymPage from "./SynonymPage";
+import Synillion from "./Synillion";
 import FakeTextMeme from "./FakeTextMeme";
 import ConstructionMaps from "./ConstructionMaps";
 import DroneSim from "./DroneSim";
@@ -47,8 +48,14 @@ export const tools: Tool[] = [
   {
     slug: "synonyms",
     title: "synonym generator",
-    description: "synonyms and quotes from llama on groq (bring your own key)",
-    component: GroqPage,
+    description: "ten synonyms and three lines about any word",
+    component: SynonymPage,
+  },
+  {
+    slug: "synillion",
+    title: "synillion",
+    description: "a daily synonym game: rarer answers sink you deeper",
+    component: Synillion,
   },
 ];
 

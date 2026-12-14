@@ -1,20 +1,19 @@
 @import "tailwindcss";
-/* Soft, slow-drifting gradient for the word "creative" in the hero */
+/* Green, teal and lavender gradient: the word "creative" in the hero, and .grad-btn buttons */
+:root {
+  --creative-gradient: linear-gradient(100deg, #6fb98a 0%, #36a3a0 33%, #9b8cf2 66%, #6fb98a 100%);
+  --creative-gradient-light: linear-gradient(100deg, #d6eedd 0%, #c9ebe8 33%, #e3ddfc 66%, #d6eedd 100%);
+  --creative-speed: 6s;
+}
+
 .creative-gradient {
-  background-image: linear-gradient(
-    100deg,
-    #ef9474 0%,
-    #e27aa6 25%,
-    #9484ec 50%,
-    #64a4e0 75%,
-    #ef9474 100%
-  );
+  background-image: var(--creative-gradient);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: creative-drift 14s ease-in-out infinite alternate;
+  animation: creative-drift var(--creative-speed) ease-in-out infinite alternate;
 }
 
 @keyframes creative-drift {
@@ -22,6 +21,33 @@
   to { background-position: 100% 50%; }
 }
 
+/* Gradient border; on hover (or press, on phones) it fills with a light version of the same colors and drifts */
+.grad-btn {
+  border: 1.5px solid transparent;
+  background-image: linear-gradient(#fff, #fff), var(--creative-gradient);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 300% 100%;
+  background-position: 0 0, 0% 50%;
+  transition: background-image 0.3s ease;
+}
+
+.grad-btn:hover,
+.grad-btn:active,
+.grad-btn:focus-visible {
+  background-image: var(--creative-gradient-light), var(--creative-gradient);
+  background-size: 300% 100%, 300% 100%;
+  animation: grad-btn-drift var(--creative-speed) ease-in-out infinite alternate;
+}
+
+@keyframes grad-btn-drift {
+  from { background-position: 0% 50%, 0% 50%; }
+  to { background-position: 100% 50%, 100% 50%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .creative-gradient { animation: none; }
+  .creative-gradient,
+  .grad-btn:hover,
+  .grad-btn:active,
+  .grad-btn:focus-visible { animation: none; }
 }
