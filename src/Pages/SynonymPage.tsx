@@ -55,7 +55,7 @@ export default function SynonymPage() {
             placeholder="luminous"
             aria-label="Word"
             maxLength={60}
-            className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:border-black"
+            className="flex-1 min-w-0 border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:border-black"
           />
           <input
             value={context}
@@ -63,7 +63,7 @@ export default function SynonymPage() {
             placeholder="context, optional: a poem about the sea"
             aria-label="Context, optional"
             maxLength={300}
-            className="flex-[1.4] border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:border-black"
+            className="flex-[1.4] min-w-0 border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:border-black"
           />
           <button type="submit" className="grad-btn px-6 py-2 rounded-md text-base">
             {loading ? 'thinking…' : 'find synonyms'}
