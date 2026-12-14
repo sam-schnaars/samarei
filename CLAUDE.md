@@ -57,6 +57,9 @@ This section is a living record of Sam's design preferences.
 ### Living-room TV card
 - The card starts on the real photo (`/tv/real-odds.webp`, Sam's photo of the odds card over Monday Night Football) and fades to the drawn, working TV when a visitor stops on it. Sam loves the small pill tags: "the real one" on the photo, "the sim" on the rendering. "Stopped" means the card is mostly on screen and the page has barely moved: about 0.9s on phones and 1.6s on desktop, ignoring tiny jitter from momentum scrolling and the address bar (`TvPreview`, `src/Pages/TvHome.tsx`). Hovering shows the sim at once; scrolling the card out of view brings the photo back.
 
+### Footer S
+- The floating S in the footer is the signature lavender (#9b8cf2), as is the speed slider (`src/Layout/AnimatedFooter.tsx`). It's a toy: grab and throw it, tap it to make it spin and dart off, tap the box to send a ripple that pushes it away, and the cursor nudges it on desktop. It squashes a little on wall hits. The loop writes transforms directly, with no React renders per frame.
+
 ### Buttons
 - `.grad-btn` (`src/index.css`) has a gradient border. On hover, press or focus it fills with the light pastel gradient, which drifts. It's used on the project CTAs (`src/Pages/Projects.tsx`) and in the word tools (Synonyms, Synillion).
 - Button labels use the same drifting gradient (`.grad-text`, `src/index.css`; wrap the label in `<span className="grad-text">`).
