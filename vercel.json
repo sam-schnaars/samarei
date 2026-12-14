@@ -1,4 +1,6 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/sammyword",
@@ -21,8 +23,12 @@
       "destination": "https://sammyword.vercel.app/mobile/$1"
     },
     {
+      "source": "/people",
+      "destination": "/people.html"
+    },
+    {
       "source": "/((?!_vercel/|api/|mobile|sammyword).*)",
-      "destination": "/"
+      "destination": "/spa.html"
     }
   ],
   "headers": [

@@ -111,8 +111,7 @@ const Hero = () => {
                 <ImageWithLoader
                   src={largeProfileImage}
                   alt={`${author}'s profile picture`}
-                  loading="eager"
-                  fetchPriority="high"
+                  loading="lazy"
                   decoding="async"
                   width={400}
                   height={285}

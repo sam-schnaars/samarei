@@ -22,6 +22,8 @@ This section is a living record of Sam's design preferences.
 - Latency is not an option. Everything must be beautiful **and** extremely fast.
 - Animations never delay what the user asked for. Clicks, navigation, opening a tool and submitting a form happen instantly, and any effect plays alongside or after, never before.
 - Keep motion on `transform` and `opacity`, avoid layout thrash, and don't add blocking network calls, heavy libraries or large images to the first paint. If something has to load, show it instantly and stream the rest in.
+- `/` and `/people` are prerendered to HTML at build time and hydrated (`scripts/prerender.mjs`). Anything they render must give the same markup at build time and on the first client render: no `window`, `localStorage`, `Date` or `Math.random` output during render (read them in an effect, or see `useIsClient` in `src/Pages/TvHome.tsx`). Other routes render client-side from `spa.html`.
+- Tools load as their own chunks (`src/Pages/toolsData.tsx`); add new tools with `lazyTool(() => import(...))` so they never weigh down the home page.
 
 ### How Sam likes to work
 - He often works from his phone, so check every design at phone width as well as desktop.

@@ -5,8 +5,16 @@ Sam Schnaars' personal site. Vite + React, deployed on Vercel.
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build
+npm run build    # client build + SSR build + prerender (scripts/prerender.mjs)
 ```
+
+Performance notes:
+- `/` and `/people` are prerendered to static HTML at build time and hydrated; every other route is served
+  `spa.html` (see `vercel.json`) and renders client-side. Anything rendered on those pages must produce the same
+  markup on the server and on first client render (no `window`/`localStorage` reads during render).
+- Each tool in `src/Pages/toolsData.tsx` is its own lazy chunk, fetched on hover/focus/touch of its link and in the
+  background once the page is idle.
+- The main CSS is inlined into the HTML; the Google Fonts stylesheet is loaded non-blocking (only tools use those fonts).
 
 - `src/Pages/toolsData.tsx`: the "fun tools" cards on the home page (each is a route, e.g. `/drone`).
 - `src/Pages/DroneSim.tsx`: 3D sim of the AMETA S20 Lite work ([repo](https://github.com/sam-schnaars/ameta-s20-lite)).

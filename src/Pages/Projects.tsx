@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, type MouseEvent } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
-import { getToolBySlug } from "./toolsData";
+import { getToolBySlug, prefetchToolsWhenIdle } from "./toolsData";
 import { TvPreview } from "./TvHome";
 
 type Visual =
@@ -149,6 +148,59 @@ const projects: Project[] = [
 const PHONE =
   "h-[420px] md:h-[480px] w-auto aspect-[9/16] object-cover rounded-[28px] border-[5px] border-neutral-900 bg-black shadow-xl ring-1 ring-black/10";
 
+// The poster shows right away; the (multi-MB) video itself starts downloading once the
+// page has finished loading and the player is within a screen of the viewport, so it
+// never competes with the code and images the page needs first.
+function useDeferredSrc(src: string) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+  const [active, setActive] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let observer: IntersectionObserver | undefined;
+    const watch = () => {
+      if (typeof IntersectionObserver === "undefined") return setActive(true);
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            setActive(true);
+            observer?.disconnect();
+          }
+        },
+        { rootMargin: "100% 0px" },
+      );
+      observer.observe(el);
+    };
+    if (document.readyState === "complete") watch();
+    else window.addEventListener("load", watch, { once: true });
+    return () => {
+      window.removeEventListener("load", watch);
+      observer?.disconnect();
+    };
+  }, []);
+
+  return { ref, src: active ? src : undefined };
+}
+
+function DeferredVideo({ v }: { v: Extract<Visual, { kind: "video" }> }) {
+  const { ref, src } = useDeferredSrc(v.src);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={v.poster}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label="Real footage of the drone taking off, flying and dropping its payload"
+      className={PHONE}
+    />
+  );
+}
+
 function VisualBlock({ v, compact }: { v: Visual; compact?: boolean }) {
   if (v.kind === "tv") return <TvPreview />;
   if (compact && v.kind === "image") {
@@ -165,17 +217,7 @@ function VisualBlock({ v, compact }: { v: Visual; compact?: boolean }) {
   if (v.kind === "video") {
     return (
       <div className="flex justify-center rounded-lg py-8" style={{ background: v.bg }}>
-        <video
-          src={v.src}
-          poster={v.poster}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-label="Real footage of the drone taking off, flying and dropping its payload"
-          className={PHONE}
-        />
+        <DeferredVideo v={v} />
       </div>
     );
   }
@@ -218,6 +260,8 @@ export default function Projects() {
 
   const close = useCallback(() => navigate("/", { preventScrollReset: true }), [navigate]);
 
+  useEffect(prefetchToolsWhenIdle, []);
+
   useEffect(() => {
     if (!openSlug) return;
     const tool = getToolBySlug(openSlug);
@@ -241,9 +285,14 @@ export default function Projects() {
   const linkFor = (p: Project) => {
     const isOpen = !!p.tool && openSlug === p.tool;
     const external = !!p.href?.startsWith("http");
+    const preload = p.tool ? getToolBySlug(p.tool)?.preload : undefined;
     return p.tool
       ? {
           href: `/${p.tool}`,
+          // Fetch the tool's code as soon as someone shows intent to open it.
+          onPointerEnter: preload,
+          onFocus: preload,
+          onTouchStart: preload,
           onClick: (e: MouseEvent) => {
             e.preventDefault();
             if (isOpen) close();
@@ -259,12 +308,9 @@ export default function Projects() {
     const Tool = p.tool ? getToolBySlug(p.tool)?.component : undefined;
     if (!Tool) return null;
     return (
-      <motion.div
+      <div
         ref={openRef}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="mt-10 rounded-lg border border-gray-300 shadow-lg overflow-hidden bg-white scroll-mt-24"
+        className="tool-reveal mt-10 rounded-lg border border-gray-300 shadow-lg overflow-hidden bg-white scroll-mt-24"
       >
         <button
           onClick={close}
@@ -274,9 +320,11 @@ export default function Projects() {
           <span className="font-sans text-sm text-gray-500">close ×</span>
         </button>
         <div className="w-full h-[75vh]">
-          <Tool />
+          <Suspense fallback={null}>
+            <Tool />
+          </Suspense>
         </div>
-      </motion.div>
+      </div>
     );
   };
 

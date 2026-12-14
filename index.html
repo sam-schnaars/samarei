@@ -11,6 +11,8 @@
       rel="stylesheet"
     />
     <title>samarei.com</title>
+    <!-- Before any prerendered content paints, so a refresh never restores (then loses) the old scroll position. -->
+    <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual'</script>
     <link rel="alternate" type="text/plain" title="For AI agents" href="/llms.txt" />
     <script type="application/ld+json">
       {

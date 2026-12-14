@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 
 // The living-room TV project: a working rendering of the custom Fire TV home screen, photos of the real
 // thing, and what it does. The launcher itself lives in ~/Gabriel/firetv (built on tv-vibehack, MIT); the
@@ -67,7 +67,18 @@ const PRIVACY: string[] = [
   "No sponsored rows and no ads on the home screen.",
 ];
 
+// False while the home page's prerendered HTML is being hydrated (and at build time), true after.
+// Keeps the build-time clock out of the static HTML, which would otherwise mismatch on hydration.
+const noSubscribe = () => () => {};
+const useIsClient = () =>
+  useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+
 function useClock() {
+  const client = useIsClient();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 15_000);
@@ -79,6 +90,7 @@ function useClock() {
     .toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })
     .replace(",", "")
     .toUpperCase();
+  if (!client) return { time: "", date: "" };
   return { time, date: `${date} · ${h < 12 ? "AM" : "PM"}` };
 }
 
@@ -86,10 +98,12 @@ function useClock() {
 function ArtLayer({ art, drift }: { art: Art; drift?: boolean }) {
   return (
     <div key={art.src} className="absolute inset-0 tv-fade">
-      <img src={art.src} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover scale-110 blur-xl brightness-[0.55]" />
+      <img src={art.src} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover scale-110 blur-xl brightness-[0.55]" />
       <img
         src={art.src}
         alt={`${art.title}, ${art.artist}`}
+        loading="lazy"
+        decoding="async"
         style={art.pixel ? { imageRendering: "pixelated" } : undefined}
         className={`absolute ${art.fill ? "inset-0 h-full w-full object-cover" : "inset-[6%] h-[88%] w-[88%] object-contain drop-shadow-2xl"} ${drift ? "tv-drift" : ""}`}
       />
@@ -141,6 +155,7 @@ const GLYPHS: Record<string, string[]> = {
 };
 
 function PixelClock({ time, height }: { time: string; height: string }) {
+  if (!time) return null; // not known yet (prerendered HTML, before hydration)
   const cells: [number, number][] = [];
   let x = 0;
   for (const ch of time) {

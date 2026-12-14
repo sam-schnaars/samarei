@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 
 type SpinnerSize = "sm" | "md" | "lg";
 
@@ -34,10 +34,24 @@ const ImageWithLoader: React.FC<ImageWithLoaderProps> = ({
 
   const visible = loaded && !errored;
 
+  // On prerendered pages the image can finish (or fail) before React hydrates,
+  // in which case onLoad/onError never fire; pick up its state on mount instead.
+  const checkComplete = useCallback((img: HTMLImageElement | null) => {
+    if (!img?.complete) return;
+    img.decode().then(
+      () => setLoaded(true),
+      () => {
+        setErrored(true);
+        setLoaded(true);
+      },
+    );
+  }, []);
+
   return (
     <span className={`relative overflow-hidden ${wrapperClassName}`}>
       <img
         {...imgProps}
+        ref={checkComplete}
         className={`${className} transition-opacity duration-500 ease-out ${
           visible ? "opacity-100" : "opacity-0"
         }`}
