@@ -251,7 +251,7 @@ const TV_STYLES = `
 /**
  * The project card's thumbnail: the rendered TV, live clock and all. When a visitor stops on it (the card
  * sits in view with no scrolling for a couple of seconds, or the pointer rests on it), it fades to a real
- * photo of the TV. Scrolling it out of view brings the rendering back.
+ * photo of the TV with the odds card over a live game. Scrolling it out of view brings the rendering back.
  */
 export function TvPreview() {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -302,8 +302,8 @@ export function TvPreview() {
         <div className="h-2 w-[7%] rounded-b bg-neutral-800 md:h-3" />
       </div>
       <img
-        src="/tv/home.webp"
-        alt="The real TV in my living room, showing its custom home screen"
+        src="/tv/real-odds.webp"
+        alt="The real TV in my living room: Monday Night Football with the live Polymarket odds card in the corner"
         loading="lazy"
         decoding="async"
         className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
