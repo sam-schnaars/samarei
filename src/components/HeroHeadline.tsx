@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 // The hero line types out, erases, and types again, then stays. The word "creative" is drawn letter
 // by letter in the drifting gradient, and the dot of its "i" floats on its own above a dotless stem.
 // Hovering nudges the letters apart a little, and clicking (or tapping) blows them further; both
-// settle back on their own. On the second pass, once "creative" is typed, it does a quick hover
-// nudge and a quick burst by itself, as a hint that it's playful.
+// settle back on their own. Once "creative" is typed it hints at this by itself: a small hover break
+// on the first pass and the click explosion on the second. Whenever a burst settles, the dot
+// of the "i" is tossed up, lands on the stem with a little squash, bounces and goes back to floating.
 
 const TYPE_MS = 20;
 const DELETE_MS = 5;
@@ -29,6 +30,20 @@ export default function HeroHeadline({ first, final }: { first: string; final: s
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<'first' | 'erase' | 'final' | 'done'>('first');
   const [burst, setBurst] = useState<Burst>('rest');
+  // After a click burst settles, the dot of the "i" gets tossed up, lands on the stem and bounces.
+  const [toss, setToss] = useState(0);
+  const [tossing, setTossing] = useState(false);
+  const prevBurst = useRef<Burst>('rest');
+  useEffect(() => {
+    const was = prevBurst.current;
+    prevBurst.current = burst;
+    if (was !== 'click' || burst !== 'rest') return;
+    const t = window.setTimeout(() => {
+      setToss((n) => n + 1);
+      setTossing(true);
+    }, 380);
+    return () => window.clearTimeout(t);
+  }, [burst]);
   const [seed, setSeed] = useState(0);
 
   useEffect(() => {
@@ -57,24 +72,23 @@ export default function HeroHeadline({ first, final }: { first: string; final: s
   const start = source.indexOf(WORD);
   const end = start + WORD.length;
 
-  // The intro hint: on the second pass, right after "creative" is fully typed.
-  const introPlayed = useRef(false);
+  // The intro hints: on the first pass, right after "creative" is typed, it does a small hover break;
+  // on the second pass it does the full click explosion (which ends with the dot toss).
+  const introPlayed = useRef({ first: false, final: false });
   const introTimers = useRef<number[]>([]);
   useEffect(() => {
-    if (introPlayed.current || phase !== 'final' || start < 0 || text.length < end) return;
-    introPlayed.current = true;
+    if ((phase !== 'first' && phase !== 'final') || start < 0 || text.length < end) return;
+    if (introPlayed.current[phase]) return;
+    introPlayed.current[phase] = true;
+    const kind: Burst = phase === 'first' ? 'hover' : 'click';
     // Typing keeps going underneath, so these timers must outlive the next keystroke.
-    introTimers.current = [
+    introTimers.current.push(
       window.setTimeout(() => {
         setSeed((s) => s + 1);
-        setBurst('hover');
-      }, 150),
-      window.setTimeout(() => {
-        setSeed((s) => s + 1);
-        setBurst('click');
-      }, 550),
-      window.setTimeout(() => setBurst((b) => (b === 'click' ? 'rest' : b)), 950),
-    ];
+        setBurst(kind);
+      }, 120),
+      window.setTimeout(() => setBurst((b) => (b === kind ? 'rest' : b)), kind === 'click' ? 620 : 520),
+    );
   }, [phase, text, start, end]);
   useEffect(() => () => introTimers.current.forEach(window.clearTimeout), []);
 
@@ -120,7 +134,12 @@ export default function HeroHeadline({ first, final }: { first: string; final: s
               >
                 {ch === 'i' ? (
                   <>
-                    ı<span className="creative-tittle" />
+                    ı
+                    <span
+                      key={toss}
+                      className={`creative-tittle${tossing ? ' tossing' : ''}`}
+                      onAnimationEnd={(e) => e.animationName === 'tittle-toss' && setTossing(false)}
+                    />
                   </>
                 ) : (
                   ch

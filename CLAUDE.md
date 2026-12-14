@@ -38,11 +38,11 @@ This section is a living record of Sam's design preferences.
 
 ### Type
 - Sam isn't a fan of huge text. Keep type modest: body around `text-base`/`text-lg`, section headings around `text-2xl`, and don't reach for big display sizes to make something feel important (the TV panel, `src/Pages/TvHome.tsx`, follows this).
-- The hero uses the Newsreader serif with a typewriter reveal (`src/components/HeroHeadline.tsx`). Only the dot of the "i" in "creative" floats; the stem stays put (`.creative-tittle`, drawn over a dotless ı). The dot drifts in a tiny loop through all four directions, 0.035em each way (`@keyframes tittle-float`, `src/index.css`); Sam found a 0.14em up-down bob far too big.
+- The hero uses the Newsreader serif with a typewriter reveal (`src/components/HeroHeadline.tsx`). Only the dot of the "i" in "creative" floats; the stem stays put (`.creative-tittle`, drawn over a dotless ı). The dot drifts in a tiny loop through all four directions, 0.035em each way (`@keyframes tittle-float`, `src/index.css`); Sam found a 0.14em up-down bob far too big. After a click burst (and the intro burst) settles, the dot gets a small toss: up ~0.6em, lands on the stem with a squash, two little bounces, then back to the float (`.creative-tittle.tossing`, `@keyframes tittle-toss`).
 
 ### Color and the "creative" gradient
 - The signature gradient runs green → teal → lavender and drifts every 6s (`.creative-gradient`, `src/index.css`).
-- In the hero, "creative" is drawn letter by letter with the colors drifting through them (`.creative-letter`). Hovering nudges the letters apart a little and clicking or tapping blows them further, then they settle back. Sam wants both to stay calm, with the click a bit bigger than the hover. On the second typing pass, right after "creative" is typed, it plays a quick hover nudge and a quick burst by itself, then settles.
+- In the hero, "creative" is drawn letter by letter with the colors drifting through them (`.creative-letter`). Hovering nudges the letters apart a little and clicking or tapping blows them further, then they settle back. Sam wants both to stay calm, with the click a bit bigger than the hover. Right after "creative" is typed it plays by itself: the hover break on the first typing pass, the click explosion (with the dot toss) on the second.
 - The flyer page's signed note uses the signature colors: a top-to-bottom green → teal → lavender bar and "— Sam" in `.grad-text` (`src/Pages/Flyers.tsx`). Sam calls this his "signature samarei color".
 - Its CSS variables are `--creative-gradient`, `--creative-gradient-light` (the pastel version) and `--creative-speed`. Reuse them instead of adding new accent colors.
 
