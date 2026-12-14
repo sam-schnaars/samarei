@@ -249,13 +249,15 @@ const TV_STYLES = `
 `;
 
 /**
- * The project card's thumbnail: the rendered TV, live clock and all. When a visitor stops on it (the card
- * sits in view and the page stays still for about a second, or the pointer rests on it), it fades to a real
- * photo of the TV with the odds card over a live game. Scrolling it out of view brings the rendering back.
+ * The project card's thumbnail: a real photo of the TV, with the odds card over a live game. When a visitor
+ * stops on it (the card sits in view and the page stays still for about a second, or the pointer rests on
+ * it), it fades to the working rendering, live clock and all. Scrolling it out of view brings the photo back.
+ * Each state has a small tag: "the real one" and "the sim".
  */
 export function TvPreview() {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [real, setReal] = useState(false);
+  // Starts on the real photo; stopping to look swaps in the working rendering.
+  const [real, setReal] = useState(true);
 
   useEffect(() => {
     const el = ref.current;
@@ -274,7 +276,7 @@ export function TvPreview() {
       ([entry]) => {
         ratio = entry.intersectionRatio;
         if (ratio === 0) {
-          setReal(false);
+          setReal(true);
           stillFor = 0;
         }
       },
@@ -290,7 +292,7 @@ export function TvPreview() {
         return;
       }
       stillFor += 150;
-      if (stillFor >= needStill) setReal(true);
+      if (stillFor >= needStill) setReal(false);
     }, 150);
     return () => {
       io.disconnect();
@@ -301,7 +303,7 @@ export function TvPreview() {
   return (
     <div
       ref={ref}
-      onMouseEnter={() => setReal(true)}
+      onMouseEnter={() => setReal(false)}
       className="relative overflow-hidden rounded-lg bg-[#e9e5dc] px-[6%] pb-[5%] pt-[7%] transition-shadow hover:shadow-lg"
     >
       <style>{TV_STYLES}</style>
@@ -315,7 +317,7 @@ export function TvPreview() {
       <img
         src="/tv/real-odds.webp"
         alt="The real TV in my living room: Monday Night Football with the live Polymarket odds card in the corner"
-        loading="lazy"
+        loading="eager"
         decoding="async"
         className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
         style={{ opacity: real ? 1 : 0 }}
@@ -326,6 +328,13 @@ export function TvPreview() {
         aria-hidden
       >
         the real one
+      </span>
+      <span
+        className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-0.5 font-sans text-xs text-white transition-opacity duration-700"
+        style={{ opacity: real ? 0 : 1 }}
+        aria-hidden
+      >
+        the sim
       </span>
     </div>
   );

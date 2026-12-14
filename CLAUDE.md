@@ -55,7 +55,7 @@ This section is a living record of Sam's design preferences.
 - Pictures load through Vercel's image optimizer (`/_vercel/image`, hosts allowed in `vercel.json` `images.remotePatterns`), sized to the screen, and the neighbors are preloaded. Add a new host there when adding art from a new site.
 
 ### Living-room TV card
-- The card's drawn TV fades to the real photo (`/tv/real-odds.webp`, Sam's photo of the odds card over Monday Night Football) when a visitor stops on it. "Stopped" means the card is mostly on screen and the page has barely moved: about 0.9s on phones and 1.6s on desktop, ignoring tiny jitter from momentum scrolling and the address bar (`TvPreview`, `src/Pages/TvHome.tsx`). Hovering shows it at once.
+- The card starts on the real photo (`/tv/real-odds.webp`, Sam's photo of the odds card over Monday Night Football) and fades to the drawn, working TV when a visitor stops on it. Sam loves the small pill tags: "the real one" on the photo, "the sim" on the rendering. "Stopped" means the card is mostly on screen and the page has barely moved: about 0.9s on phones and 1.6s on desktop, ignoring tiny jitter from momentum scrolling and the address bar (`TvPreview`, `src/Pages/TvHome.tsx`). Hovering shows the sim at once; scrolling the card out of view brings the photo back.
 
 ### Buttons
 - `.grad-btn` (`src/index.css`) has a gradient border. On hover, press or focus it fills with the light pastel gradient, which drifts. It's used on the project CTAs (`src/Pages/Projects.tsx`) and in the word tools (Synonyms, Synillion).
