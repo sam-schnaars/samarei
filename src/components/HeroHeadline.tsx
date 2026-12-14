@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 // The hero line types out, erases, and types again, then stays. The word "creative" is drawn letter
 // by letter in the drifting gradient, and the dot of its "i" floats on its own above a dotless stem.
 // Hovering nudges the letters apart a little, and clicking (or tapping) blows them further; both
-// settle back on their own.
+// settle back on their own. On the second pass, once "creative" is typed, it does a quick hover
+// nudge and a quick burst by itself, as a hint that it's playful.
 
 const TYPE_MS = 20;
 const DELETE_MS = 5;
@@ -55,6 +56,27 @@ export default function HeroHeadline({ first, final }: { first: string; final: s
   const source = phase === 'first' || phase === 'erase' ? first : final;
   const start = source.indexOf(WORD);
   const end = start + WORD.length;
+
+  // The intro hint: on the second pass, right after "creative" is fully typed.
+  const introPlayed = useRef(false);
+  const introTimers = useRef<number[]>([]);
+  useEffect(() => {
+    if (introPlayed.current || phase !== 'final' || start < 0 || text.length < end) return;
+    introPlayed.current = true;
+    // Typing keeps going underneath, so these timers must outlive the next keystroke.
+    introTimers.current = [
+      window.setTimeout(() => {
+        setSeed((s) => s + 1);
+        setBurst('hover');
+      }, 150),
+      window.setTimeout(() => {
+        setSeed((s) => s + 1);
+        setBurst('click');
+      }, 550),
+      window.setTimeout(() => setBurst((b) => (b === 'click' ? 'rest' : b)), 950),
+    ];
+  }, [phase, text, start, end]);
+  useEffect(() => () => introTimers.current.forEach(window.clearTimeout), []);
 
   const click = () => {
     setSeed((s) => s + 1);

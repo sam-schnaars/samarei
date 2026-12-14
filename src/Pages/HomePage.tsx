@@ -12,6 +12,7 @@ const Hero = () => {
     externalHireLinkName,
     description,
     linkedin,
+    x,
     author,
     largeProfileImage,
   } = siteData;
@@ -42,6 +43,22 @@ const Hero = () => {
                   loading="eager"
                   spinnerSize="sm"
                   wrapperClassName="inline-block w-[30px] h-[30px]"
+                />
+              </a>
+              <a
+                href={x}
+                target="_blank"
+                rel="noreferrer"
+                className="transition-opacity hover:opacity-70"
+              >
+                <ImageWithLoader
+                  src="/icons/x.svg"
+                  alt={`x logo for ${author}`}
+                  width={28}
+                  height={28}
+                  loading="eager"
+                  spinnerSize="sm"
+                  wrapperClassName="inline-block w-[30px] h-[30px] p-px"
                 />
               </a>
               <a 

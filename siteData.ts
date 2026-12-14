@@ -5,6 +5,7 @@ interface SiteProps {
   author?: string;
   github?: string;
   linkedin?: string;
+  x?: string;
   externalHireLink?: string;
   externalHireLinkName?: string;
   description?: string;
@@ -27,7 +28,7 @@ type DetailedBioProps = {
 
 // Shown in the footer. Bump on every push to main (patch +1, more for big releases) so Sam can
 // tell when a deploy has landed.
-export const SITE_VERSION = '2.4.6';
+export const SITE_VERSION = '2.4.7';
 
 export const siteData: SiteProps = {
   siteTitle: 'samarei.com',
@@ -36,6 +37,7 @@ export const siteData: SiteProps = {
   author: '@samschnaars',
   github: 'https://github.com/sam-schnaars',
   linkedin: 'https://linkedin.com/in/sam-schnaars',
+  x: 'https://x.com/samschnaars',
   externalHireLink: 'https://linkedin.com/in/sam-schnaars',
   externalHireLinkName: 'Linkedin',
   description: `I'm Sam Schnaars, a creative technologist; scroll down to learn more about me.`,

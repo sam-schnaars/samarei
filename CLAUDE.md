@@ -30,6 +30,9 @@ This section is a living record of Sam's design preferences.
 ### Forms and checkout
 - Keep checkout to one short screen. Optional settings live in a dropdown that starts closed and reads "Recommended settings", with a Reset link once changed (print settings in `src/Pages/Flyers.tsx`).
 
+### Social links
+- Under the hero: GitHub, X, LinkedIn, in that order, all in the same #aaa gray at 30px (`src/Pages/HomePage.tsx`, `public/icons/`).
+
 ### Voice and copy
 - Hero headline: "I'm Sam Schnaars, a creative technologist; scroll down to learn more about me." (`siteData.ts`). It types, erases and types again, capitalized both times (`src/components/HeroHeadline.tsx`). Sam tried a lowercase second pass and reverted it.
 
@@ -39,7 +42,7 @@ This section is a living record of Sam's design preferences.
 
 ### Color and the "creative" gradient
 - The signature gradient runs green → teal → lavender and drifts every 6s (`.creative-gradient`, `src/index.css`).
-- In the hero, "creative" is drawn letter by letter with the colors drifting through them (`.creative-letter`). Hovering nudges the letters apart a little and clicking or tapping blows them further, then they settle back. Sam wants both to stay calm, with the click a bit bigger than the hover.
+- In the hero, "creative" is drawn letter by letter with the colors drifting through them (`.creative-letter`). Hovering nudges the letters apart a little and clicking or tapping blows them further, then they settle back. Sam wants both to stay calm, with the click a bit bigger than the hover. On the second typing pass, right after "creative" is typed, it plays a quick hover nudge and a quick burst by itself, then settles.
 - The flyer page's signed note uses the signature colors: a top-to-bottom green → teal → lavender bar and "— Sam" in `.grad-text` (`src/Pages/Flyers.tsx`). Sam calls this his "signature samarei color".
 - Its CSS variables are `--creative-gradient`, `--creative-gradient-light` (the pastel version) and `--creative-speed`. Reuse them instead of adding new accent colors.
 
