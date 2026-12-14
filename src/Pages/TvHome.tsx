@@ -250,7 +250,7 @@ const TV_STYLES = `
 
 /**
  * The project card's thumbnail: the rendered TV, live clock and all. When a visitor stops on it (the card
- * sits in view with no scrolling for a couple of seconds, or the pointer rests on it), it fades to a real
+ * sits in view and the page stays still for about a second, or the pointer rests on it), it fades to a real
  * photo of the TV with the odds card over a live game. Scrolling it out of view brings the rendering back.
  */
 export function TvPreview() {
@@ -260,30 +260,41 @@ export function TvPreview() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let visible = false;
-    let timer = 0;
-    const arm = (ms: number) => {
-      window.clearTimeout(timer);
-      if (visible) timer = window.setTimeout(() => setReal(true), ms);
-    };
+    // "Stopped to look": the card is mostly on screen and the page has barely moved for a moment.
+    // Checked by sampling the scroll position, so the tail of a phone's momentum scroll and the
+    // address bar sliding in and out (tiny moves that still fire scroll events) don't keep resetting
+    // it. Phones get a shorter wait, since people read faster there and scroll in bigger flicks.
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const needStill = coarse ? 900 : 1600;
+    const minVisible = coarse ? 0.45 : 0.6;
+    let ratio = 0;
+    let lastY = window.scrollY;
+    let stillFor = 0;
     const io = new IntersectionObserver(
       ([entry]) => {
-        visible = entry.intersectionRatio >= 0.6;
-        if (visible) arm(2200);
-        else {
-          window.clearTimeout(timer);
-          if (entry.intersectionRatio === 0) setReal(false);
+        ratio = entry.intersectionRatio;
+        if (ratio === 0) {
+          setReal(false);
+          stillFor = 0;
         }
       },
-      { threshold: [0, 0.6] },
+      { threshold: [0, 0.3, 0.45, 0.6, 0.8, 1] },
     );
     io.observe(el);
-    const onScroll = () => arm(2200); // still scrolling: not reading yet
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const tick = window.setInterval(() => {
+      const y = window.scrollY;
+      const moved = Math.abs(y - lastY);
+      lastY = y;
+      if (ratio < minVisible || moved > 6) {
+        stillFor = 0;
+        return;
+      }
+      stillFor += 150;
+      if (stillFor >= needStill) setReal(true);
+    }, 150);
     return () => {
       io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.clearTimeout(timer);
+      window.clearInterval(tick);
     };
   }, []);
 
