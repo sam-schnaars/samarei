@@ -23,13 +23,14 @@ This section is a living record of Sam's design preferences.
 - He wants visual previews of a few options before he chooses. Show him two or three variants (for example, short-named options like Mist / Scatter / Rise) instead of picking one yourself.
 
 ### Voice and copy
-- Hero headline: "I'm Sam Schnaars, a creative technologist; scroll down to learn more about me." (`siteData.ts`). He chose a capital "I'm".
+- Hero headline: "I'm Sam Schnaars, a creative technologist; scroll down to learn more about me." (`siteData.ts`). It types once capitalized, erases, then types a final time as "i'm sam schnaars, …" and stays lowercase (`src/components/HeroHeadline.tsx`).
 
 ### Type
-- The hero uses the Newsreader serif with a typewriter reveal (`src/Pages/HomePage.tsx`).
+- The hero uses the Newsreader serif with a typewriter reveal (`src/components/HeroHeadline.tsx`). In the final lowercase line the "i" floats gently (`.hero-float-i`).
 
 ### Color and the "creative" gradient
-- The signature gradient runs green → teal → lavender and drifts every 6s. It's used on the word "creative" in the hero (`.creative-gradient`, `src/index.css`).
+- The signature gradient runs green → teal → lavender and drifts every 6s (`.creative-gradient`, `src/index.css`).
+- In the hero, "creative" is drawn letter by letter with the colors drifting through them (`.creative-letter`). Hovering nudges the letters apart a little and clicking or tapping blows them further, then they settle back. Sam wants both to stay calm, with the click a bit bigger than the hover.
 - Its CSS variables are `--creative-gradient`, `--creative-gradient-light` (the pastel version) and `--creative-speed`. Reuse them instead of adding new accent colors.
 
 ### Buttons

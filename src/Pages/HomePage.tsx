@@ -1,9 +1,9 @@
 import React from 'react';
-import { useTypewriter } from 'react-simple-typewriter';
 import { detailedBio, siteData } from '../../siteData';
 import Projects from "./Projects";
 import SimpleAnimatedArrow from './AnimatedArrow';
 import ImageWithLoader from '../components/ImageWithLoader';
+import HeroHeadline from '../components/HeroHeadline';
 
 const Hero = () => {
   const {
@@ -16,29 +16,7 @@ const Hero = () => {
     largeProfileImage,
   } = siteData;
 
-  const [text] = useTypewriter({
-    words: [description || ""],
-    typeSpeed: 20,
-    loop: 2,
-    deleteSpeed: 5,
-  });
-
   const { detailedBio1, detailedBio2, detailedBio3, detailedBio4 } = detailedBio;
-
-  // Paint the word "creative" with a soft gradient while it types out
-  const accentWord = 'creative';
-  const accentStart = (description || '').indexOf(accentWord);
-  const accentEnd = accentStart + accentWord.length;
-  const renderHeadline = () => {
-    if (accentStart < 0 || text.length <= accentStart) return text;
-    return (
-      <>
-        {text.slice(0, accentStart)}
-        <span className="creative-gradient">{text.slice(accentStart, Math.min(text.length, accentEnd))}</span>
-        {text.slice(accentEnd)}
-      </>
-    );
-  };
 
   return (
     <>
@@ -46,7 +24,7 @@ const Hero = () => {
         {/* Hero Header Section */}
         <div className="h-screen w-full flex flex-col justify-center">
             <h1 className="ml-[5vw] mb-[15vh] text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-normal text-black leading-tight tracking-tight">
-                {renderHeadline()}
+                <HeroHeadline first={description || ''} final={(description || '').replace("I'm Sam Schnaars", "i'm sam schnaars")} />
             </h1>
           <div className="absolute mt-[70vh] ml-[5vw]">
             <section className="flex gap-8">

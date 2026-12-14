@@ -64,6 +64,43 @@
   .grad-btn:focus-visible { animation: none; }
 }
 
+/* Hero: "creative" letter by letter, the color wave drifting through them, and the floating "i" */
+.creative-word {
+  display: inline-block;
+  cursor: pointer;
+  outline: none;
+}
+
+.creative-letter {
+  display: inline-block;
+  color: #6fb98a;
+  animation: creative-cycle var(--creative-speed) ease-in-out infinite alternate;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+@keyframes creative-cycle {
+  0% { color: #6fb98a; }
+  50% { color: #36a3a0; }
+  100% { color: #9b8cf2; }
+}
+
+.hero-float-i {
+  display: inline-block;
+  animation: hero-float 3.2s ease-in-out infinite;
+}
+
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.09em); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creative-letter,
+  .hero-float-i { animation: none; }
+}
+
 /* Button dust can fly past the page edge; clip it so it never causes a sideways scroll */
 html,
 body {
