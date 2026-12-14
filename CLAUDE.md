@@ -50,6 +50,7 @@ This section is a living record of Sam's design preferences.
 
 ### Projects list
 - Only the three headline projects get the big alternating layout, in this order: drone sim, living-room TV, Sammy Word. Everything else is a small card in a grid (two across on phones, three on desktop), hardest to easiest (`FEATURED` in `src/Pages/Projects.tsx`).
+- Sammy Word is live on the App Store: its featured card shows Apple's official black "Download on the App Store" badge (hotlinked from Apple's marketing toolbox, unmodified, as Apple's guidelines ask) linking to the product page, with "available on the App Store" beside it (`appStore` in `src/Pages/Projects.tsx`).
 - Every portrait visual uses the one shared phone frame (`PHONE` in `src/Pages/Projects.tsx`): 9:16, same bezel, radius and shadow, picture filling the screen. Sam noticed when the drone and Sammy Word phones didn't match.
 
 ### Art gallery
@@ -58,7 +59,7 @@ This section is a living record of Sam's design preferences.
 - Pictures load through Vercel's image optimizer (`/_vercel/image`, hosts allowed in `vercel.json` `images.remotePatterns`), sized to the screen, and the neighbors are preloaded. Add a new host there when adding art from a new site.
 
 ### Living-room TV card
-- The card starts on the real photo (`/tv/real-odds.webp`, Sam's photo of the odds card over Monday Night Football) and fades to the drawn, working TV when a visitor stops on it. Sam loves the small pill tags: "the real one" on the photo, "the sim" on the rendering. "Stopped" means the card is mostly on screen and the page has barely moved: about 0.9s on phones and 1.6s on desktop, ignoring tiny jitter from momentum scrolling and the address bar (`TvPreview`, `src/Pages/TvHome.tsx`). Hovering shows the sim at once; scrolling the card out of view brings the photo back.
+- The card starts on the real photo (`/tv/real-odds.webp`, Sam's photo of the odds card over Monday Night Football) and fades to the drawn, working TV only when a visitor really stops on it. Sam loves the small pill tags: "the real one" on the photo, "the sim" on the rendering. Sam wants the real photo to show much more than the sim: "stopped" means the card is well on screen (70% phones, 80% desktop) and the page has barely moved for about 2.4s on phones and 3.2s on desktop, ignoring tiny jitter from momentum scrolling and the address bar. Any real scroll (more than ~24px) or the card leaving view brings the photo straight back; hovering shows the sim and moving the pointer away brings the photo back (`TvPreview`, `src/Pages/TvHome.tsx`).
 
 ### Footer S
 - The floating S in the footer is the signature lavender (#9b8cf2), as is the speed slider (`src/Layout/AnimatedFooter.tsx`). It's a toy: grab and throw it, tap it to make it spin and dart off, tap the box to send a ripple that pushes it away, and the cursor nudges it on desktop. It squashes a little on wall hits. The loop writes transforms directly, with no React renders per frame.

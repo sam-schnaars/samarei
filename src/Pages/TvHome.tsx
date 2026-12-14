@@ -265,8 +265,9 @@ const TV_STYLES = `
 
 /**
  * The project card's thumbnail: a real photo of the TV, with the odds card over a live game. When a visitor
- * stops on it (the card sits in view and the page stays still for about a second, or the pointer rests on
- * it), it fades to the working rendering, live clock and all. Scrolling it out of view brings the photo back.
+ * really stops on it (the card sits well in view and the page stays still for a few seconds, or the pointer
+ * rests on it), it fades to the working rendering, live clock and all. Any real scroll, or the pointer
+ * leaving, brings the photo back, so the photo is what most visitors see.
  * Each state has a small tag: "the real one" and "the sim".
  */
 export function TvPreview() {
@@ -282,32 +283,44 @@ export function TvPreview() {
     // address bar sliding in and out (tiny moves that still fire scroll events) don't keep resetting
     // it. Phones get a shorter wait, since people read faster there and scroll in bigger flicks.
     const coarse = window.matchMedia("(pointer: coarse)").matches;
-    const needStill = coarse ? 900 : 1600;
-    const minVisible = coarse ? 0.45 : 0.6;
+    // The real photo is the star: the sim only comes in after a proper pause with the card well in view,
+    // and any real scroll brings the photo straight back.
+    const needStill = coarse ? 2400 : 3200;
+    const minVisible = coarse ? 0.7 : 0.8;
     let ratio = 0;
     let lastY = window.scrollY;
     let stillFor = 0;
+    let showingSim = false;
+    const showReal = () => {
+      stillFor = 0;
+      if (showingSim) {
+        showingSim = false;
+        setReal(true);
+      }
+    };
     const io = new IntersectionObserver(
       ([entry]) => {
         ratio = entry.intersectionRatio;
-        if (ratio === 0) {
-          setReal(true);
-          stillFor = 0;
-        }
+        if (ratio < minVisible) showReal();
       },
-      { threshold: [0, 0.3, 0.45, 0.6, 0.8, 1] },
+      { threshold: [0, 0.3, 0.45, 0.6, 0.7, 0.8, 1] },
     );
     io.observe(el);
     const tick = window.setInterval(() => {
       const y = window.scrollY;
       const moved = Math.abs(y - lastY);
       lastY = y;
+      // Momentum tails and the address bar move a few px; a real scroll moves more.
+      if (moved > 24) return showReal();
       if (ratio < minVisible || moved > 6) {
         stillFor = 0;
         return;
       }
       stillFor += 150;
-      if (stillFor >= needStill) setReal(false);
+      if (stillFor >= needStill && !showingSim) {
+        showingSim = true;
+        setReal(false);
+      }
     }, 150);
     return () => {
       io.disconnect();
@@ -319,6 +332,7 @@ export function TvPreview() {
     <div
       ref={ref}
       onMouseEnter={() => setReal(false)}
+      onMouseLeave={() => setReal(true)}
       className="relative overflow-hidden rounded-lg bg-[#e9e5dc] px-[6%] pb-[5%] pt-[7%] transition-shadow hover:shadow-lg"
     >
       <style>{TV_STYLES}</style>

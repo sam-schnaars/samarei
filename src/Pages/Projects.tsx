@@ -18,7 +18,11 @@ type Project = {
   // Either an outside link, or the slug of a tool that opens in place.
   href?: string;
   tool?: string;
+  // App Store product page; shows Apple's official "Download on the App Store" badge under the CTA.
+  appStore?: string;
 };
+
+const APP_STORE_BADGE = "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us";
 
 // The first three (drone, TV, Sammy Word) get the big layout; the rest are compact cards, hardest to easiest.
 const FEATURED = 3;
@@ -54,6 +58,7 @@ const projects: Project[] = [
     ],
     cta: "play in messages",
     href: "/sammyword",
+    appStore: "https://apps.apple.com/us/app/sammy-word/id6785103180",
     visual: {
       kind: "image",
       src: "/projects/sammyword.webp",
@@ -358,6 +363,22 @@ export default function Projects() {
                       {isOpen ? "close" : p.cta} {isOpen ? "×" : p.tool ? "↓" : "→"}
                     </span>
                   </a>
+                  {p.appStore && (
+                    <div className="mt-4 flex items-center gap-3">
+                      <a href={p.appStore} target="_blank" rel="noreferrer" className="inline-block">
+                        <img
+                          src={APP_STORE_BADGE}
+                          alt="Download on the App Store"
+                          width={120}
+                          height={40}
+                          loading="lazy"
+                          decoding="async"
+                          className="block h-10 w-[120px] object-contain"
+                        />
+                      </a>
+                      <span className="font-sans text-sm text-gray-500">available on the App Store</span>
+                    </div>
+                  )}
                 </div>
               </article>
               {isOpen && openPanel(p)}
