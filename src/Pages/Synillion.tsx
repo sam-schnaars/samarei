@@ -244,7 +244,7 @@ export default function Synillion() {
                   className="flex-1 min-w-0 border border-gray-300 rounded-md px-3 py-2 text-lg focus:outline-none focus:border-black"
                 />
                 <button type="submit" className="grad-btn rounded-md px-6 py-2 text-lg">
-                  dive
+                  <span className="grad-text">dive</span>
                 </button>
               </form>
             )}
@@ -270,7 +270,7 @@ export default function Synillion() {
               <div className="mt-1 font-sans text-sm text-gray-500">New words at midnight Pacific.</div>
             </div>
             <button onClick={share} className="grad-btn self-start rounded-md px-6 py-2 text-lg font-sans">
-              {copied ? 'copied' : 'share your dive'}
+              <span className="grad-text">{copied ? 'copied' : 'share your dive'}</span>
             </button>
             <div className="flex flex-col gap-5">
               {puzzle.words.map((w, i) => {

@@ -66,7 +66,7 @@ export default function SynonymPage() {
             className="flex-[1.4] min-w-0 border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:border-black"
           />
           <button type="submit" className="grad-btn px-6 py-2 rounded-md text-base">
-            {loading ? 'thinking…' : 'find synonyms'}
+            <span className="grad-text">{loading ? 'thinking…' : 'find synonyms'}</span>
           </button>
         </form>
         {error && <p className="mt-3 font-sans text-sm text-red-600">{error}</p>}
@@ -85,7 +85,7 @@ export default function SynonymPage() {
                     }}
                     className="grad-btn rounded-full px-4 py-1.5 text-[15px]"
                   >
-                    {s}
+                    <span className="grad-text">{s}</span>
                   </button>
                 ))}
               </div>

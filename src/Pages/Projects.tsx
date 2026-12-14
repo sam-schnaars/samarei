@@ -242,9 +242,11 @@ export default function Projects() {
                   ))}
                   <a
                     {...linkProps}
-                    className="grad-btn inline-block mt-6 text-black px-6 py-2 text-lg"
+                    className="grad-btn inline-block mt-6 px-6 py-2 text-lg"
                   >
-                    {isOpen ? "close" : p.cta} {isOpen ? "×" : p.tool ? "↓" : "→"}
+                    <span className="grad-text">
+                      {isOpen ? "close" : p.cta} {isOpen ? "×" : p.tool ? "↓" : "→"}
+                    </span>
                   </a>
                 </div>
               </article>

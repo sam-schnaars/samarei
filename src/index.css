@@ -40,6 +40,17 @@
   animation: grad-btn-drift var(--creative-speed) ease-in-out infinite alternate;
 }
 
+/* Button label in the same drifting gradient */
+.grad-text {
+  background-image: var(--creative-gradient);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: creative-drift var(--creative-speed) ease-in-out infinite alternate;
+}
+
 @keyframes grad-btn-drift {
   from { background-position: 0% 50%, 0% 50%; }
   to { background-position: 100% 50%, 100% 50%; }
@@ -47,6 +58,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .creative-gradient,
+  .grad-text,
   .grad-btn:hover,
   .grad-btn:active,
   .grad-btn:focus-visible { animation: none; }
