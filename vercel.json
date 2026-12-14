@@ -57,6 +57,40 @@
       "image/avif",
       "image/webp"
     ],
-    "minimumCacheTTL": 31536000
+    "minimumCacheTTL": 31536000,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "cdn.sanity.io"
+      },
+      {
+        "protocol": "https",
+        "hostname": "d7hftxdivxxvm.cloudfront.net"
+      },
+      {
+        "protocol": "https",
+        "hostname": "i.redd.it"
+      },
+      {
+        "protocol": "https",
+        "hostname": "images.metmuseum.org"
+      },
+      {
+        "protocol": "https",
+        "hostname": "sothebys-com.brightspotcdn.com"
+      },
+      {
+        "protocol": "https",
+        "hostname": "upload.wikimedia.org"
+      },
+      {
+        "protocol": "https",
+        "hostname": "uploads5.wikiart.org"
+      },
+      {
+        "protocol": "https",
+        "hostname": "uploads6.wikiart.org"
+      }
+    ]
   }
 }

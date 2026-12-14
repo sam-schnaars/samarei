@@ -49,6 +49,11 @@ This section is a living record of Sam's design preferences.
 ### Projects list
 - Only the three headline projects get the big alternating layout, in this order: drone sim, living-room TV, Sammy Word. Everything else is a small card in a grid (two across on phones, three on desktop), hardest to easiest (`FEATURED` in `src/Pages/Projects.tsx`).
 
+### Art gallery
+- `/art` opens on Velázquez's Pope Innocent X, then Francis Bacon, then the rest shuffled on every visit (`FIRST` in `src/Pages/DesignGallery.tsx`).
+- Each change of picture uses a different soothing transition, cycling through fade, bloom, mist, drift, curtain, iris and settle (`ART_STYLES`). Nothing waits on them: the old picture stays underneath until the new one is ready.
+- Pictures load through Vercel's image optimizer (`/_vercel/image`, hosts allowed in `vercel.json` `images.remotePatterns`), sized to the screen, and the neighbors are preloaded. Add a new host there when adding art from a new site.
+
 ### Buttons
 - `.grad-btn` (`src/index.css`) has a gradient border. On hover, press or focus it fills with the light pastel gradient, which drifts. It's used on the project CTAs (`src/Pages/Projects.tsx`) and in the word tools (Synonyms, Synillion).
 - Button labels use the same drifting gradient (`.grad-text`, `src/index.css`; wrap the label in `<span className="grad-text">`).
