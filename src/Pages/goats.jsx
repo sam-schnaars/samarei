@@ -45,6 +45,12 @@ const Goats = () => {
       text: 'Katherine Johnson',
       link: 'https://en.wikipedia.org/wiki/Katherine_Johnson'
     },
+    {
+      // No photo yet: shows a name tile until a src is added.
+      alt: 'Dorothy Vaughan',
+      text: 'Dorothy Vaughan',
+      link: 'https://en.wikipedia.org/wiki/Dorothy_Vaughan'
+    },
     { 
       src: 'https://static01.nyt.com/images/2023/11/16/arts/14andre-item/14andre-item-mediumSquareAt3X.png', 
       alt: 'Andre 3000', 
@@ -128,6 +134,7 @@ const Goats = () => {
               rel="noopener noreferrer"
               className="relative w-48 h-48 overflow-hidden group"
             >
+              {image.src ? (
               <ImageWithLoader
                 src={image.src}
                 alt={image.alt}
@@ -139,6 +146,11 @@ const Goats = () => {
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                 wrapperClassName="block w-full h-full"
               />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gray-50 p-4 transition-transform duration-300 group-hover:scale-110">
+                  <span className="creative-gradient font-serif text-2xl text-center leading-tight">{image.text}</span>
+                </div>
+              )}
               <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                 <p className="text-white text-center p-3 font-serif">
                   {image.text}
