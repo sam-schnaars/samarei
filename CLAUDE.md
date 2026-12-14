@@ -43,6 +43,9 @@ This section is a living record of Sam's design preferences.
 - The flyer page's signed note uses the signature colors: a top-to-bottom green → teal → lavender bar and "— Sam" in `.grad-text` (`src/Pages/Flyers.tsx`). Sam calls this his "signature samarei color".
 - Its CSS variables are `--creative-gradient`, `--creative-gradient-light` (the pastel version) and `--creative-speed`. Reuse them instead of adding new accent colors.
 
+### Projects list
+- Only the three headline projects get the big alternating layout, in this order: drone sim, living-room TV, Sammy Word. Everything else is a small card in a grid (two across on phones, three on desktop), hardest to easiest (`FEATURED` in `src/Pages/Projects.tsx`).
+
 ### Buttons
 - `.grad-btn` (`src/index.css`) has a gradient border. On hover, press or focus it fills with the light pastel gradient, which drifts. It's used on the project CTAs (`src/Pages/Projects.tsx`) and in the word tools (Synonyms, Synillion).
 - Button labels use the same drifting gradient (`.grad-text`, `src/index.css`; wrap the label in `<span className="grad-text">`).

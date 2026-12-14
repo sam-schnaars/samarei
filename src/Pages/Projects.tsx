@@ -21,7 +21,8 @@ type Project = {
   tool?: string;
 };
 
-// Drone and Sammy Word first, then hardest to easiest to build.
+// The first three (drone, TV, Sammy Word) get the big layout; the rest are compact cards, hardest to easiest.
+const FEATURED = 3;
 const projects: Project[] = [
   {
     title: "drone sim",
@@ -33,6 +34,17 @@ const projects: Project[] = [
     cta: "fly the sim",
     tool: "drone",
     visual: { kind: "video", src: "/drone/payload_drop.mp4", poster: "/drone/payload_drop_poster.webp", bg: "#e9e5dc" },
+  },
+  {
+    title: "living-room tv",
+    blurb: "I replaced my Fire TV's home screen with my own: full-screen art, a pixel clock and live Polymarket odds.",
+    details: [
+      "Anyone can send a picture to samarei.com/submit and it's on my TV within seconds. So can my Claude agents.",
+      "Open it for a working rendering of the home screen, every feature, and how submissions stay private.",
+    ],
+    cta: "see the tv",
+    tool: "tv",
+    visual: { kind: "tv" },
   },
   {
     title: "sammy word",
@@ -79,17 +91,6 @@ const projects: Project[] = [
     },
   },
   {
-    title: "living-room tv",
-    blurb: "I replaced my Fire TV's home screen with my own: full-screen art, a pixel clock and live Polymarket odds.",
-    details: [
-      "Anyone can send a picture to samarei.com/submit and it's on my TV within seconds. So can my Claude agents.",
-      "Open it for a working rendering of the home screen, every feature, and how submissions stay private.",
-    ],
-    cta: "see the tv",
-    tool: "tv",
-    visual: { kind: "tv" },
-  },
-  {
     title: "fake text meme generator",
     blurb: "Build fake group-chat screenshots in seconds.",
     details: ["Pick names and colors, write the thread, and download or share the image."],
@@ -131,8 +132,19 @@ const projects: Project[] = [
   },
 ];
 
-function VisualBlock({ v }: { v: Visual }) {
+function VisualBlock({ v, compact }: { v: Visual; compact?: boolean }) {
   if (v.kind === "tv") return <TvPreview />;
+  if (compact && v.kind === "image") {
+    return (
+      <img
+        src={v.src}
+        alt={v.alt}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover object-top transition-transform duration-300 hover:scale-[1.03]"
+      />
+    );
+  }
   if (v.kind === "video") {
     return (
       <div className="flex justify-center rounded-lg py-8" style={{ background: v.bg }}>
@@ -209,27 +221,55 @@ export default function Projects() {
     };
   }, [openSlug, close]);
 
+  const linkFor = (p: Project) => {
+    const isOpen = !!p.tool && openSlug === p.tool;
+    const external = !!p.href?.startsWith("http");
+    return p.tool
+      ? {
+          href: `/${p.tool}`,
+          onClick: (e: MouseEvent) => {
+            e.preventDefault();
+            if (isOpen) close();
+            else navigate(`/${p.tool}`, { preventScrollReset: true });
+          },
+          "aria-expanded": isOpen,
+        }
+      : { href: p.href, target: external ? "_blank" : undefined, rel: external ? "noreferrer" : undefined };
+  };
+
+  // A plain function, not a component, so an open tool keeps its state when this re-renders.
+  const openPanel = (p: Project) => {
+    const Tool = p.tool ? getToolBySlug(p.tool)?.component : undefined;
+    if (!Tool) return null;
+    return (
+      <motion.div
+        ref={openRef}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="mt-10 rounded-lg border border-gray-300 shadow-lg overflow-hidden bg-white scroll-mt-24"
+      >
+        <button
+          onClick={close}
+          className="w-full flex items-baseline justify-between px-4 md:px-6 py-3 border-b border-gray-200 text-left hover:bg-gray-50"
+        >
+          <span className="text-xl font-serif">{p.title}</span>
+          <span className="font-sans text-sm text-gray-500">close ×</span>
+        </button>
+        <div className="w-full h-[75vh]">
+          <Tool />
+        </div>
+      </motion.div>
+    );
+  };
+
   return (
     <section className="w-full flex flex-col items-center px-[5vw] py-16 font-serif text-black">
       <h2 className="text-4xl font-thin mb-14 md:mb-20">things i've made</h2>
       <div className="w-full max-w-6xl flex flex-col gap-20 md:gap-28">
-        {projects.map((p, i) => {
-          const external = !!p.href?.startsWith("http");
+        {projects.slice(0, FEATURED).map((p, i) => {
           const isOpen = !!p.tool && openSlug === p.tool;
-          const Tool = p.tool ? getToolBySlug(p.tool)?.component : undefined;
-
-          const linkProps = p.tool
-            ? {
-                href: `/${p.tool}`,
-                onClick: (e: MouseEvent) => {
-                  e.preventDefault();
-                  if (isOpen) close();
-                  else navigate(`/${p.tool}`, { preventScrollReset: true });
-                },
-                "aria-expanded": isOpen,
-              }
-            : { href: p.href, target: external ? "_blank" : undefined, rel: external ? "noreferrer" : undefined };
-
+          const link = linkFor(p);
           return (
             <div key={p.title}>
               <article
@@ -237,7 +277,7 @@ export default function Projects() {
                   i % 2 === 1 ? "md:flex-row-reverse" : "md:flex-row"
                 }`}
               >
-                <a {...linkProps} className="block md:w-3/5" aria-label={`${p.cta}: ${p.title}`}>
+                <a {...link} className="block md:w-3/5" aria-label={`${p.cta}: ${p.title}`}>
                   <VisualBlock v={p.visual} />
                 </a>
                 <div className="md:w-2/5">
@@ -248,40 +288,49 @@ export default function Projects() {
                       {d}
                     </p>
                   ))}
-                  <a
-                    {...linkProps}
-                    className="grad-btn inline-block mt-6 px-6 py-2 text-lg"
-                  >
+                  <a {...link} className="grad-btn inline-block mt-6 px-6 py-2 text-lg">
                     <span className="grad-text">
                       {isOpen ? "close" : p.cta} {isOpen ? "×" : p.tool ? "↓" : "→"}
                     </span>
                   </a>
                 </div>
               </article>
-
-              {isOpen && Tool && (
-                <motion.div
-                  ref={openRef}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="mt-10 rounded-lg border border-gray-300 shadow-lg overflow-hidden bg-white scroll-mt-24"
-                >
-                  <button
-                    onClick={close}
-                    className="w-full flex items-baseline justify-between px-4 md:px-6 py-3 border-b border-gray-200 text-left hover:bg-gray-50"
-                  >
-                    <span className="text-xl font-serif">{p.title}</span>
-                    <span className="font-sans text-sm text-gray-500">close ×</span>
-                  </button>
-                  <div className="w-full h-[75vh]">
-                    <Tool />
-                  </div>
-                </motion.div>
-              )}
+              {isOpen && openPanel(p)}
             </div>
           );
         })}
+
+        <div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-3">
+            {projects.slice(FEATURED).map((p) => {
+              const isOpen = !!p.tool && openSlug === p.tool;
+              const link = linkFor(p);
+              return (
+                <article key={p.title} className="flex flex-col">
+                  <a {...link} className="block" aria-label={`${p.cta}: ${p.title}`}>
+                    {p.visual.kind === "text" ? (
+                      <div className="aspect-[16/9] w-full flex items-center justify-center rounded-lg border border-gray-200 bg-gray-50 transition-colors hover:bg-gray-100">
+                        <span className="px-2 text-center font-serif text-sm text-gray-500 italic sm:text-lg">{p.visual.label}</span>
+                      </div>
+                    ) : (
+                      <div className="aspect-[16/9] w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+                        <VisualBlock v={p.visual} compact />
+                      </div>
+                    )}
+                  </a>
+                  <h3 className="mt-3 text-base leading-snug sm:mt-4 sm:text-xl">{p.title}</h3>
+                  <p className="mt-1 font-sans text-[13px] leading-snug text-gray-700 sm:mt-1.5 sm:text-sm sm:leading-relaxed">{p.blurb}</p>
+                  <a {...link} className="grad-btn mt-3 self-start px-2.5 py-1 text-xs sm:px-3 sm:text-sm">
+                    <span className="grad-text">
+                      {isOpen ? "close" : p.cta} {isOpen ? "×" : p.tool ? "↓" : "→"}
+                    </span>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+          {projects.slice(FEATURED).map((p) => (p.tool && openSlug === p.tool ? <div key={p.title}>{openPanel(p)}</div> : null))}
+        </div>
       </div>
     </section>
   );
