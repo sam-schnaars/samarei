@@ -5,6 +5,7 @@ import SynonymPage from "./SynonymPage";
 import Synillion from "./Synillion";
 import FakeTextMeme from "./FakeTextMeme";
 import TvHome from "./TvHome";
+import PlantSynth from "./PlantSynth";
 import DroneSim from "./DroneSim";
 
 export interface Tool {
@@ -26,6 +27,12 @@ export const tools: Tool[] = [
     title: "living-room tv",
     description: "my fire tv's custom home screen: art anyone can send, a pixel clock and live polymarket odds",
     component: TvHome,
+  },
+  {
+    slug: "plant-synth",
+    title: "plant synth",
+    description: "a raspberry pi that turns a plant's tiny electrical changes into music on a midi keyboard",
+    component: PlantSynth,
   },
   {
     slug: "fake-text-meme",

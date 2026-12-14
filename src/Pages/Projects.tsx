@@ -79,6 +79,18 @@ const projects: Project[] = [
     },
   },
   {
+    title: "plant synth",
+    blurb: "A Raspberry Pi that turns a houseplant's tiny electrical changes into music, always in key.",
+    details: [],
+    cta: "hear how",
+    tool: "plant-synth",
+    visual: {
+      kind: "image",
+      src: "/projects/plantsynth/studio.webp",
+      alt: "Plant Synth Studio showing the plant's live signal and the chord it's playing",
+    },
+  },
+  {
     title: "computer vision for denim",
     blurb: "A model that tells bootcut from straight-leg jeans, trained on 122 scraped photos.",
     details: ["EfficientNet with an attention layer, 80% test accuracy, and Grad-CAM maps showing it looks at the hem."],
