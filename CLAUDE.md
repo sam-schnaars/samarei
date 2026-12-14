@@ -13,6 +13,11 @@ This section is a living record of Sam's design preferences.
 
 **Keep it current.** Whenever you learn something new about Sam's design taste, update this section in the same session without waiting to be asked. That includes a choice between previewed options, a correction ("no, make it…"), something he says he likes or dislikes, or a pattern across his decisions. Add new points, edit ones that changed, and remove ones he has reversed. Keep each point short and concrete, and name the file or CSS class where it lives.
 
+### Speed is a design rule
+- Latency is not an option. Everything must be beautiful **and** extremely fast.
+- Animations never delay what the user asked for. Clicks, navigation, opening a tool and submitting a form happen instantly, and any effect plays alongside or after, never before.
+- Keep motion on `transform` and `opacity`, avoid layout thrash, and don't add blocking network calls, heavy libraries or large images to the first paint. If something has to load, show it instantly and stream the rest in.
+
 ### How Sam likes to work
 - He often works from his phone, so check every design at phone width as well as desktop.
 - He wants visual previews of a few options before he chooses. Show him two or three variants (for example, short-named options like Mist / Scatter / Rise) instead of picking one yourself.
@@ -29,4 +34,5 @@ This section is a living record of Sam's design preferences.
 
 ### Buttons
 - `.grad-btn` (`src/index.css`) has a gradient border. On hover, press or focus it fills with the light pastel gradient, which drifts. It's used on the project CTAs (`src/Pages/Projects.tsx`) and in the word tools (Synonyms, Synillion).
-- **Pending:** Sam wants the button text to use the gradient too, and wants the button to dissolve when clicked (the dissolve plays, then the action runs). The options previewed so far are Mist (blur and fade, ~0.5s), Scatter (letters drift apart like dust, ~0.9s) and Rise (lifts and fades, ~0.5s). He hasn't chosen one yet. Once he does, apply it to every `.grad-btn` and record the choice here.
+- Button labels use the same drifting gradient (`.grad-text`, `src/index.css`; wrap the label in `<span className="grad-text">`).
+- On click, every `.grad-btn` blows apart into dust (Sam picked "Scatter" and asked for it slower: 1.6s), then the button drifts back in (`src/components/scatter.ts`, installed in `src/main.jsx`). The dust sits in the page, not fixed to the screen, so it scrolls with the site.

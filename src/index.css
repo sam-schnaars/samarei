@@ -63,3 +63,9 @@
   .grad-btn:active,
   .grad-btn:focus-visible { animation: none; }
 }
+
+/* Button dust can fly past the page edge; clip it so it never causes a sideways scroll */
+html,
+body {
+  overflow-x: clip;
+}

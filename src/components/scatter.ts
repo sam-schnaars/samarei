@@ -1,6 +1,7 @@
 // Clicking any .grad-btn blows its letters apart like dust while its border fades, then the button
-// drifts back in. This runs on a copy laid over the button, so the click itself (opening a tool,
-// following a link, submitting a form) happens straight away and nothing waits on the animation.
+// drifts back in. This runs on a copy laid over the button, placed in the page (not the viewport) so
+// the dust scrolls with the site. The click itself (opening a tool, following a link, submitting a
+// form) happens straight away: nothing ever waits on the animation.
 
 const COLORS = ["#6fb98a", "#36a3a0", "#9b8cf2", "#6fb98a"];
 const DURATION = 1600;
@@ -29,9 +30,9 @@ function scatter(btn: HTMLElement) {
   const layer = document.createElement("div");
   layer.setAttribute("aria-hidden", "true");
   Object.assign(layer.style, {
-    position: "fixed",
-    left: `${rect.left}px`,
-    top: `${rect.top}px`,
+    position: "absolute",
+    left: `${rect.left + window.scrollX}px`,
+    top: `${rect.top + window.scrollY}px`,
     width: `${rect.width}px`,
     height: `${rect.height}px`,
     pointerEvents: "none",
@@ -109,22 +110,9 @@ function scatter(btn: HTMLElement) {
   }, DURATION);
 }
 
-/** For a plain link that leaves the page in this tab: let the letters fly for a moment before going. */
-const LEAVE_AFTER = 700;
-
 export function installScatter() {
   if (typeof window === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  // Runs after React's own handlers, so links that open a tool in place (which call preventDefault)
-  // are left alone.
-  window.addEventListener("click", (e) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const link = (e.target as Element | null)?.closest?.("a.grad-btn");
-    if (!(link instanceof HTMLAnchorElement) || !link.href || (link.target && link.target !== "_self")) return;
-    e.preventDefault();
-    const href = link.href;
-    window.setTimeout(() => window.location.assign(href), LEAVE_AFTER);
-  });
   document.addEventListener(
     "click",
     (e) => {
