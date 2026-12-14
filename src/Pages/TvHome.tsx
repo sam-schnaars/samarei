@@ -248,10 +248,51 @@ const TV_STYLES = `
   @media (prefers-reduced-motion: reduce) { .tv-fade, .tv-drift { animation: none } }
 `;
 
-/** The TV in its bezel, live clock and all: the project card's thumbnail. */
+/**
+ * The project card's thumbnail: the rendered TV, live clock and all. When a visitor stops on it (the card
+ * sits in view with no scrolling for a couple of seconds, or the pointer rests on it), it fades to a real
+ * photo of the TV. Scrolling it out of view brings the rendering back.
+ */
 export function TvPreview() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [real, setReal] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let visible = false;
+    let timer = 0;
+    const arm = (ms: number) => {
+      window.clearTimeout(timer);
+      if (visible) timer = window.setTimeout(() => setReal(true), ms);
+    };
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.intersectionRatio >= 0.6;
+        if (visible) arm(2200);
+        else {
+          window.clearTimeout(timer);
+          if (entry.intersectionRatio === 0) setReal(false);
+        }
+      },
+      { threshold: [0, 0.6] },
+    );
+    io.observe(el);
+    const onScroll = () => arm(2200); // still scrolling: not reading yet
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   return (
-    <div className="rounded-lg bg-[#e9e5dc] px-[6%] pb-[5%] pt-[7%] transition-shadow hover:shadow-lg">
+    <div
+      ref={ref}
+      onMouseEnter={() => setReal(true)}
+      className="relative overflow-hidden rounded-lg bg-[#e9e5dc] px-[6%] pb-[5%] pt-[7%] transition-shadow hover:shadow-lg"
+    >
       <style>{TV_STYLES}</style>
       <div className="relative aspect-video w-full rounded-[8px] border-[6px] border-neutral-900 bg-black shadow-2xl md:border-[8px]">
         <TvScreen art={ART[0]} mode="home" odds />
@@ -260,6 +301,21 @@ export function TvPreview() {
         <div className="h-2 w-[7%] rounded-b bg-neutral-800 md:h-3" />
         <div className="h-2 w-[7%] rounded-b bg-neutral-800 md:h-3" />
       </div>
+      <img
+        src="/tv/home.webp"
+        alt="The real TV in my living room, showing its custom home screen"
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
+        style={{ opacity: real ? 1 : 0 }}
+      />
+      <span
+        className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-0.5 font-sans text-xs text-white transition-opacity duration-700"
+        style={{ opacity: real ? 1 : 0 }}
+        aria-hidden
+      >
+        the real one
+      </span>
     </div>
   );
 }
@@ -343,7 +399,7 @@ export default function TvHome() {
       <style>{TV_STYLES}</style>
 
       <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-10">
-        <p className="max-w-3xl text-lg leading-relaxed md:text-xl">
+        <p className="max-w-3xl text-base leading-relaxed md:text-lg">
           I replaced the home screen on my Toshiba Fire TV with my own. Below is a working rendering of it: use the
           remote, or click the TV and use your arrow keys.
         </p>
@@ -378,13 +434,13 @@ export default function TvHome() {
         </p>
 
         <div className="mt-6 flex justify-center">
-          <a href="/submit" className="grad-btn inline-block px-6 py-2 text-lg">
+          <a href="/submit" className="grad-btn inline-block px-5 py-1.5 text-base">
             send art to the real tv →
           </a>
         </div>
 
         {/* Photos */}
-        <h3 className="mt-14 text-3xl">the real thing</h3>
+        <h3 className="mt-14 text-2xl">the real thing</h3>
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           {PHOTOS.map((p) => (
             <figure key={p.src}>
@@ -395,11 +451,11 @@ export default function TvHome() {
         </div>
 
         {/* Features */}
-        <h3 className="mt-14 text-3xl">what it does</h3>
+        <h3 className="mt-14 text-2xl">what it does</h3>
         <div className="mt-5 grid gap-x-10 gap-y-7 md:grid-cols-2">
           {FEATURES.map((f) => (
             <div key={f.title}>
-              <h4 className="text-xl">{f.title}</h4>
+              <h4 className="text-lg">{f.title}</h4>
               <p className="mt-1.5 font-sans text-[15px] leading-relaxed text-gray-700">{f.body}</p>
             </div>
           ))}
@@ -407,7 +463,7 @@ export default function TvHome() {
 
         {/* Privacy */}
         <div className="mt-14 rounded-lg border border-gray-200 bg-gray-50 p-5 md:p-8">
-          <h3 className="text-3xl">privacy</h3>
+          <h3 className="text-2xl">privacy</h3>
           <ul className="mt-4 flex list-disc flex-col gap-2.5 pl-5 font-sans text-[15px] leading-relaxed text-gray-700">
             {PRIVACY.map((p) => (
               <li key={p}>{p}</li>

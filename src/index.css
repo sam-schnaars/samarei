@@ -96,12 +96,15 @@
   margin-left: -0.065em;
   border-radius: 50%;
   background: currentColor;
-  animation: tittle-float 3.2s ease-in-out infinite;
+  animation: tittle-float 3.2s linear infinite;
 }
 
+/* A tiny loop through all four directions: up, right, down, left (a quarter of the old 0.14em bob). */
 @keyframes tittle-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-0.14em); }
+  0%, 100% { transform: translate(0, -0.035em); }
+  25% { transform: translate(0.035em, 0); }
+  50% { transform: translate(0, 0.035em); }
+  75% { transform: translate(-0.035em, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

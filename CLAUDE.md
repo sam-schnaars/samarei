@@ -31,7 +31,8 @@ This section is a living record of Sam's design preferences.
 - Hero headline: "I'm Sam Schnaars, a creative technologist; scroll down to learn more about me." (`siteData.ts`). It types, erases and types again, capitalized both times (`src/components/HeroHeadline.tsx`). Sam tried a lowercase second pass and reverted it.
 
 ### Type
-- The hero uses the Newsreader serif with a typewriter reveal (`src/components/HeroHeadline.tsx`). Only the dot of the "i" in "creative" floats; the stem stays put (`.creative-tittle`, drawn over a dotless ı).
+- Sam isn't a fan of huge text. Keep type modest: body around `text-base`/`text-lg`, section headings around `text-2xl`, and don't reach for big display sizes to make something feel important (the TV panel, `src/Pages/TvHome.tsx`, follows this).
+- The hero uses the Newsreader serif with a typewriter reveal (`src/components/HeroHeadline.tsx`). Only the dot of the "i" in "creative" floats; the stem stays put (`.creative-tittle`, drawn over a dotless ı). The dot drifts in a tiny loop through all four directions, 0.035em each way (`@keyframes tittle-float`, `src/index.css`); Sam found a 0.14em up-down bob far too big.
 
 ### Color and the "creative" gradient
 - The signature gradient runs green → teal → lavender and drifts every 6s (`.creative-gradient`, `src/index.css`).
