@@ -77,12 +77,19 @@ const projects: Project[] = [
     },
   },
   {
-    title: "us construction maps",
-    blurb: "Live maps of where 5 major US cities are building, from city permit data.",
-    details: ["Bring your own Mapbox key; it stays in your browser."],
-    cta: "open the maps",
-    tool: "construction-maps",
-    visual: { kind: "text", label: "permits, mapped" },
+    title: "living-room tv",
+    blurb: "I replaced my Fire TV's home screen with my own: full-screen art, a pixel clock and live Polymarket odds.",
+    details: [
+      "Anyone can send a picture to samarei.com/submit and it's on my TV within seconds. So can my Claude agents.",
+      "Open it for a working rendering of the home screen, every feature, and how submissions stay private.",
+    ],
+    cta: "see the tv",
+    tool: "tv",
+    visual: {
+      kind: "image",
+      src: "/tv/home.webp",
+      alt: "My TV's custom home screen: a Francis Bacon painting behind a pixel clock and a dock of six apps",
+    },
   },
   {
     title: "fake text meme generator",

@@ -10,8 +10,8 @@ npm run build
 
 - `src/Pages/toolsData.tsx`: the "fun tools" cards on the home page (each is a route, e.g. `/drone`).
 - `src/Pages/DroneSim.tsx`: 3D sim of the AMETA S20 Lite work ([repo](https://github.com/sam-schnaars/ameta-s20-lite)).
-- `src/components/ApiKeyGate.tsx`: "bring your own key" screen for tools whose shared keys were pulled
-  (construction maps use a Mapbox `pk.` token). Keys stay in the visitor's localStorage.
+- `src/Pages/TvHome.tsx`: the living-room TV project (`/tv`): a working rendering of the Fire TV home
+  screen, photos (`public/tv/`), features and privacy. The launcher itself is in `~/Gabriel/firetv`.
 - The synonym generator and Synillion use the site's own `OPENAI_API_KEY` (set in Vercel; optional
   `OPENAI_MODEL` overrides the model), with daily limits in `api/_lib/limits.ts`.
 - `api/`: Vercel functions (TV art feed, art submissions, synonyms, Synillion).

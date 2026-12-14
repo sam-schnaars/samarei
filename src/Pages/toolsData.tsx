@@ -4,7 +4,7 @@ import JeanModelWithFixedLayout from "./JeanModelVisual";
 import SynonymPage from "./SynonymPage";
 import Synillion from "./Synillion";
 import FakeTextMeme from "./FakeTextMeme";
-import ConstructionMaps from "./ConstructionMaps";
+import TvHome from "./TvHome";
 import DroneSim from "./DroneSim";
 
 export interface Tool {
@@ -22,10 +22,10 @@ export const tools: Tool[] = [
     component: DroneSim,
   },
   {
-    slug: "construction-maps",
-    title: "us construction maps",
-    description: "live maps of where 5 major us cities are building, from city permit data (bring your own mapbox key)",
-    component: ConstructionMaps,
+    slug: "tv",
+    title: "living-room tv",
+    description: "my fire tv's custom home screen: art anyone can send, a pixel clock and live polymarket odds",
+    component: TvHome,
   },
   {
     slug: "fake-text-meme",
