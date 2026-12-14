@@ -81,6 +81,13 @@ const Goats = () => {
       text: 'UC Berkeley Chess Captain, and 2024 NBA Champ',
       link: 'https://en.wikipedia.org/wiki/Jaylen_Brown'
     },
+    {
+      src: 'https://commons.wikimedia.org/wiki/Special:FilePath/LeBron_James,_25_November_2023_02_(cropped).jpg?width=400',
+      alt: 'LeBron James',
+      text: 'LeBron James',
+      link: 'https://en.wikipedia.org/wiki/LeBron_James',
+      top: true // full-body photo: keep his face in the square
+    },
     { 
       src: 'https://upload.wikimedia.org/wikipedia/commons/7/78/Douglas_Engelbart_in_2008.jpg', 
       alt: 'Douglas Engelbart', 
@@ -117,6 +124,11 @@ const Goats = () => {
       alt: 'Jovanny',
       link: "https://www.renemagritte.org/the-lovers-2.jsp"
     },
+    {
+      // No photo yet: shows a name tile until Sam sends one.
+      alt: 'Sawyer Kennedy',
+      text: 'Sawyer Kennedy',
+    },
 
   ];
 
@@ -143,7 +155,7 @@ const Goats = () => {
                 loading={index < 4 ? 'eager' : 'lazy'}
                 decoding="async"
                 fetchpriority={index < 2 ? 'high' : 'auto'}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-110 ${image.top ? 'object-top' : ''}`}
                 wrapperClassName="block w-full h-full"
               />
               ) : (

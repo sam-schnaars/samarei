@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 type Art = { src: string; title: string; artist: string; local?: boolean; pixel?: boolean; fill?: boolean };
 
 const ART: Art[] = [
-  { src: "/tv/art-alley-oop.png", title: "Alley-oop, 2010", artist: "Wade to LeBron · pixel art", pixel: true, fill: true },
+  { src: "/tv/art-alley-oop.webp", title: "Wade to LeBron, 2010", artist: "Morry Gash / AP", fill: true },
   { src: "/tv/art-pipe.webp", title: "This is not a website.", artist: "René Magritte" },
 ];
 
@@ -178,6 +178,15 @@ export function TvScreen({
   return (
     <div className="absolute inset-0 overflow-hidden bg-black font-sans" style={{ containerType: "inline-size" }}>
       <ArtLayer art={art} drift={mode === "sleep"} />
+      {/* Soft shade so the clock, caption and odds read over busy photos. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,0) 45%), radial-gradient(ellipse at 100% 0%, rgba(0,0,0,.55), rgba(0,0,0,0) 45%)",
+        }}
+      />
 
       {mode === "home" ? (
         <>
