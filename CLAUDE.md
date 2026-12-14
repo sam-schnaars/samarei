@@ -61,6 +61,9 @@ This section is a living record of Sam's design preferences.
 ### Footer S
 - The floating S in the footer is the signature lavender (#9b8cf2), as is the speed slider (`src/Layout/AnimatedFooter.tsx`). It's a toy: grab and throw it, tap it to make it spin and dart off, tap the box to send a ripple that pushes it away, and the cursor nudges it on desktop. It squashes a little on wall hits. The loop writes transforms directly, with no React renders per frame.
 
+### Games
+- Be generous with answers. Sam found it annoying when "pleasured" didn't count for "happy". Accept other word forms, near-synonyms and small misspellings; only reject opposites and clearly different meanings (Synillion: `variants()` in `src/Pages/Synillion.tsx`, the judge prompt in `api/synillion.ts`).
+
 ### Buttons
 - `.grad-btn` (`src/index.css`) has a gradient border. On hover, press or focus it fills with the light pastel gradient, which drifts. It's used on the project CTAs (`src/Pages/Projects.tsx`) and in the word tools (Synonyms, Synillion).
 - Button labels use the same drifting gradient (`.grad-text`, `src/index.css`; wrap the label in `<span className="grad-text">`).

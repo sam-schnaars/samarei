@@ -34,6 +34,30 @@ function normalize(s: string): string {
     .trim();
 }
 
+/** The guess plus its other likely forms, so "pleasured", "strolling" or "glows" still match a listed
+ *  "pleased", "stroll" or "glow". */
+function variants(g: string): string[] {
+  const out = new Set([g]);
+  if (g.includes(' ') || g.length < 4) return [...out];
+  const stems = new Set([g]);
+  for (const suf of ['ing', 'ed', 'd', 'es', 's', 'ly', 'ily', 'er', 'est', 'ness']) {
+    if (g.endsWith(suf) && g.length - suf.length >= 3) {
+      const base = g.slice(0, -suf.length);
+      stems.add(base);
+      stems.add(base + 'e');
+      if (suf === 'ily') stems.add(base + 'y');
+      if (/(.)\1$/.test(base)) stems.add(base.slice(0, -1)); // "stopped" -> "stop"
+    }
+  }
+  for (const st of stems) {
+    out.add(st);
+    for (const suf of ['ed', 'd', 's', 'ing', 'ly']) out.add(st + suf);
+    if (st.endsWith('e')) out.add(st.slice(0, -1) + 'ing');
+    if (st.endsWith('ure')) out.add(st.slice(0, -3) + 'ed'); // "pleasured" -> "pleased"
+  }
+  return [...out];
+}
+
 async function hashAnswer(day: string, round: number, slot: number, text: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${day}|${round}|${slot}|${normalize(text)}`));
   return Array.from(new Uint8Array(digest))
@@ -274,7 +298,7 @@ function WordCard({
     if (misses.includes(g)) return setNote('you tried that one');
 
     // Listed answers: checked right here, no waiting.
-    const forms = g.endsWith('s') && g.length > 3 ? [g, g.slice(0, -1)] : [g];
+    const forms = variants(g);
     for (const f of forms) {
       const h = await hashAnswer(day, round, slot, f);
       const hit = word.answers.find((a) => a.h === h);
