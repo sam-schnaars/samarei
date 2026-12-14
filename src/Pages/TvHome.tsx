@@ -4,21 +4,13 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 // thing, and what it does. The launcher itself lives in ~/Gabriel/firetv (built on tv-vibehack, MIT); the
 // art feed behind it is api/art.ts, api/submit.ts, api/version.ts and api/shown.ts.
 
-type Art = { src: string; title: string; artist: string; local?: boolean };
+/** fill: close to the screen's shape, so it fills the screen like the launcher does; others sit whole. */
+type Art = { src: string; title: string; artist: string; local?: boolean; pixel?: boolean; fill?: boolean };
 
 const ART: Art[] = [
-  { src: "/tv/art-sunflowers.webp", title: "Sunflowers", artist: "Vincent van Gogh" },
+  { src: "/tv/art-alley-oop.png", title: "Alley-oop, 2010", artist: "Wade to LeBron · pixel art", pixel: true, fill: true },
   { src: "/tv/art-pipe.webp", title: "This is not a website.", artist: "René Magritte" },
 ];
-
-const DOCK = ["netflix", "prime video", "youtube", "disney+", "hulu", "max"];
-const RECENT: [string, string][] = [
-  ["youtube", "just now"],
-  ["netflix", "2h ago"],
-  ["spotify", "yesterday"],
-  ["twitch", "3d ago"],
-];
-const ALL_APPS = ["settings", "files", "silk", "plex", "pbs kids", "tubi"];
 
 const PHOTOS = [
   { src: "/tv/home.webp", caption: "Home: the art behind a pixel clock and a frosted dock of six apps." },
@@ -98,7 +90,8 @@ function ArtLayer({ art, drift }: { art: Art; drift?: boolean }) {
       <img
         src={art.src}
         alt={`${art.title}, ${art.artist}`}
-        className={`absolute inset-[6%] h-[88%] w-[88%] object-contain drop-shadow-2xl ${drift ? "tv-drift" : ""}`}
+        style={art.pixel ? { imageRendering: "pixelated" } : undefined}
+        className={`absolute ${art.fill ? "inset-0 h-full w-full object-cover" : "inset-[6%] h-[88%] w-[88%] object-contain drop-shadow-2xl"} ${drift ? "tv-drift" : ""}`}
       />
     </div>
   );
@@ -132,91 +125,81 @@ function OddsCard() {
   );
 }
 
-function Tile({ label, focused, small }: { label: string; focused?: boolean; small?: boolean }) {
+// 5x7 bitmap digits, like the launcher's AsciiClockView: chunky pixels with an outlined echo behind.
+const GLYPHS: Record<string, string[]> = {
+  "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+  "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+  "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+  "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+  "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+  "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+  "6": ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
+  "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+  "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+  "9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
+  ":": ["0", "0", "1", "0", "1", "0", "0"],
+};
+
+function PixelClock({ time, height }: { time: string; height: string }) {
+  const cells: [number, number][] = [];
+  let x = 0;
+  for (const ch of time) {
+    const g = GLYPHS[ch];
+    if (!g) continue;
+    g.forEach((row, y) => [...row].forEach((on, dx) => on === "1" && cells.push([x + dx, y])));
+    x += g[0].length + 1;
+  }
+  const w = x - 1;
+  const echo = 0.45; // the outlined copy sits down-left of the solid digits
   return (
-    <div
-      className={`flex flex-1 items-center justify-center rounded-[0.8cqw] font-semibold transition-all duration-150 ${
-        focused ? "bg-white text-black ring-[0.35cqw] ring-white scale-[1.06]" : "bg-white/15 text-white"
-      }`}
-      style={{ height: small ? "6cqw" : "8cqw", fontSize: small ? "1.5cqw" : "1.9cqw" }}
-    >
-      {label}
-    </div>
+    <svg viewBox={`${-echo - 0.2} -0.2 ${w + echo + 0.4} ${7 + echo + 0.4}`} style={{ height }} className="block overflow-visible" aria-label={time} role="img">
+      {cells.map(([cx, cy]) => (
+        <rect key={`e${cx}-${cy}`} x={cx - echo} y={cy + echo} width="1" height="1" fill="none" stroke="#bae6fd" strokeOpacity=".75" strokeWidth=".09" />
+      ))}
+      {cells.map(([cx, cy]) => (
+        <rect key={`s${cx}-${cy}`} x={cx} y={cy} width="1.02" height="1.02" fill="#e0f2fe" />
+      ))}
+    </svg>
   );
 }
 
-function TvScreen({
+export function TvScreen({
   art,
   mode,
   odds,
-  focus,
-  appsOpen,
   toast,
 }: {
   art: Art;
   mode: "home" | "sleep";
   odds: boolean;
-  focus: number;
-  appsOpen: boolean;
-  toast: string;
+  toast?: string;
 }) {
   const { time, date } = useClock();
   return (
     <div className="absolute inset-0 overflow-hidden bg-black font-sans" style={{ containerType: "inline-size" }}>
       <ArtLayer art={art} drift={mode === "sleep"} />
 
-      <div className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-300" style={{ opacity: mode === "home" && appsOpen ? 0.55 : 0 }} />
       {mode === "home" ? (
-        <div className="absolute inset-0 transition-transform duration-300" style={{ transform: appsOpen ? "translateY(-40%)" : "none" }}>
+        <>
           <div
-            className="absolute left-[5%] top-[5%] flex items-center gap-[0.8cqw] rounded-full bg-sky-200/90 px-[1.6cqw] py-[0.7cqw] text-sky-900"
+            className="absolute left-[5%] top-[6%] flex items-center gap-[0.8cqw] rounded-full bg-sky-200/90 px-[1.6cqw] py-[0.7cqw] text-sky-900"
             style={{ fontSize: "1.5cqw" }}
           >
             <span aria-hidden>≡</span> Menu
           </div>
-          <div className="absolute left-[6%] top-[45%] text-sky-100">
-            <div
-              className="font-mono font-black leading-none tracking-tight"
-              style={{ fontSize: "9cqw", textShadow: "0.06em 0.06em 0 rgba(186,230,253,.35), 0 0 0.3em rgba(0,0,0,.4)" }}
-            >
-              {time}
-            </div>
-            <div className="mt-[0.8cqw] font-mono font-bold tracking-[0.2em]" style={{ fontSize: "1.5cqw" }}>
+          <div className="absolute bottom-[9%] left-[6%]" style={{ filter: "drop-shadow(0 0.3cqw 0.6cqw rgba(0,0,0,.45))" }}>
+            <PixelClock time={time} height="10cqw" />
+            <div className="mt-[1.4cqw] font-mono font-bold tracking-[0.25em] text-sky-100" style={{ fontSize: "1.5cqw" }}>
               {date}
             </div>
           </div>
-          <div className="absolute right-[6%] top-[70%] text-white" style={{ fontSize: "1.5cqw", textShadow: "0 1px 3px rgba(0,0,0,.8)" }}>
-            {art.artist}
-          </div>
-          <div className="absolute left-[5%] right-[5%] top-[76%] flex gap-[1cqw] rounded-[1.2cqw] border border-white/30 bg-sky-300/20 p-[0.8cqw] backdrop-blur-md">
-            {DOCK.map((a, i) => (
-              <Tile key={a} label={a} focused={!appsOpen && i === focus} />
-            ))}
-          </div>
-          <div className="absolute left-[5%] right-[5%] top-[104%] text-white">
-            <div className="mb-[0.8cqw]" style={{ fontSize: "1.5cqw" }}>
-              Jump back in
-            </div>
-            <div className="flex gap-[1cqw]">
-              {RECENT.map(([a, when], i) => (
-                <div key={a} className="flex-1">
-                  <Tile label={a} small focused={appsOpen && i === Math.min(focus, RECENT.length - 1)} />
-                  <div className="mt-[0.4cqw] opacity-70" style={{ fontSize: "1.1cqw" }}>
-                    {when}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mb-[0.8cqw] mt-[2cqw]" style={{ fontSize: "1.5cqw" }}>
-              All apps
-            </div>
-            <div className="flex gap-[1cqw]">
-              {ALL_APPS.map((a) => (
-                <Tile key={a} label={a} small />
-              ))}
+          <div className="absolute bottom-[9%] right-[6%] text-right text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.8)" }}>
+            <div style={{ fontSize: "1.7cqw" }}>{art.title}</div>
+            <div className="opacity-80" style={{ fontSize: "1.3cqw" }}>
+              {art.artist}
             </div>
           </div>
-        </div>
+        </>
       ) : (
         <>
           <div className="absolute bottom-[7%] left-[6%] text-white" style={{ textShadow: "0 1px 4px rgba(0,0,0,.8)" }}>
@@ -248,6 +231,30 @@ function TvScreen({
   );
 }
 
+const TV_STYLES = `
+  @keyframes tvFade { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes tvDrift { 0% { transform: scale(1) translate(0,0) } 100% { transform: scale(1.06) translate(-1.5%, -1%) } }
+  .tv-fade { animation: tvFade .9s ease both }
+  .tv-drift { animation: tvDrift 9s ease-in-out both }
+  @media (prefers-reduced-motion: reduce) { .tv-fade, .tv-drift { animation: none } }
+`;
+
+/** The TV in its bezel, live clock and all: the project card's thumbnail. */
+export function TvPreview() {
+  return (
+    <div className="rounded-lg bg-[#e9e5dc] px-[6%] pb-[5%] pt-[7%] transition-shadow hover:shadow-lg">
+      <style>{TV_STYLES}</style>
+      <div className="relative aspect-video w-full rounded-[8px] border-[6px] border-neutral-900 bg-black shadow-2xl md:border-[8px]">
+        <TvScreen art={ART[0]} mode="home" odds />
+      </div>
+      <div className="mx-auto flex w-[70%] justify-between" aria-hidden>
+        <div className="h-2 w-[7%] rounded-b bg-neutral-800 md:h-3" />
+        <div className="h-2 w-[7%] rounded-b bg-neutral-800 md:h-3" />
+      </div>
+    </div>
+  );
+}
+
 function RemoteButton({ onClick, children, label }: { onClick: () => void; children: ReactNode; label: string }) {
   return (
     <button
@@ -266,8 +273,6 @@ export default function TvHome() {
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState<"home" | "sleep">("home");
   const [odds, setOdds] = useState(true);
-  const [focus, setFocus] = useState(0);
-  const [appsOpen, setAppsOpen] = useState(false);
   const [toast, setToast] = useState("");
   const fileRef = useRef<HTMLInputElement | null>(null);
   const toastTimer = useRef<number>();
@@ -291,33 +296,17 @@ export default function TvHome() {
 
   const nextArt = (step: number) => setIndex((i) => (i + step + art.length) % art.length);
 
-  const press = (key: "left" | "right" | "down" | "up" | "home" | "sleep" | "menu") => {
-    if (key === "menu") {
-      setOdds((o) => !o);
-      return;
-    }
-    if (key === "sleep") {
-      setMode("sleep");
-      setAppsOpen(false);
-      return;
-    }
-    if (mode === "sleep" || key === "home") {
-      setMode("home");
-      setAppsOpen(false);
-      return;
-    }
-    if (key === "down") setAppsOpen(true);
-    if (key === "up") setAppsOpen(false);
-    if (key === "left") setFocus((f) => Math.max(0, f - 1));
-    if (key === "right") setFocus((f) => Math.min(DOCK.length - 1, f + 1));
+  const press = (key: "left" | "right" | "home" | "sleep" | "menu") => {
+    if (key === "menu") setOdds((o) => !o);
+    else if (key === "sleep") setMode("sleep");
+    else if (key === "home") setMode("home");
+    else nextArt(key === "left" ? -1 : 1);
   };
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const map: Record<string, Parameters<typeof press>[0]> = {
       ArrowLeft: "left",
       ArrowRight: "right",
-      ArrowDown: "down",
-      ArrowUp: "up",
       Escape: "home",
       m: "menu",
       s: "sleep",
@@ -326,7 +315,6 @@ export default function TvHome() {
     if (!k) return;
     e.preventDefault();
     e.stopPropagation(); // Escape would otherwise close the whole project panel
-
     press(k);
   };
 
@@ -343,13 +331,7 @@ export default function TvHome() {
 
   return (
     <div className="h-full w-full overflow-y-auto bg-white font-serif text-black">
-      <style>{`
-        @keyframes tvFade { from { opacity: 0 } to { opacity: 1 } }
-        @keyframes tvDrift { 0% { transform: scale(1) translate(0,0) } 100% { transform: scale(1.06) translate(-1.5%, -1%) } }
-        .tv-fade { animation: tvFade .9s ease both }
-        .tv-drift { animation: tvDrift 9s ease-in-out both }
-        @media (prefers-reduced-motion: reduce) { .tv-fade, .tv-drift { animation: none } }
-      `}</style>
+      <style>{TV_STYLES}</style>
 
       <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-10">
         <p className="max-w-3xl text-lg leading-relaxed md:text-xl">
@@ -362,10 +344,10 @@ export default function TvHome() {
           <div
             tabIndex={0}
             onKeyDown={onKey}
-            aria-label="Rendering of the TV home screen. Arrow keys move, Down shows all apps, S sleeps, M toggles the odds, Escape goes home."
+            aria-label="Rendering of the TV home screen. Left and right change the picture, S sleeps, M toggles the odds, Escape goes home."
             className="relative mx-auto aspect-video w-full rounded-[10px] border-[6px] border-neutral-900 bg-black shadow-2xl outline-none ring-sky-300 focus-visible:ring-4 md:border-[10px]"
           >
-            <TvScreen art={current} mode={mode} odds={odds} focus={focus} appsOpen={appsOpen} toast={toast} />
+            <TvScreen art={current} mode={mode} odds={odds} toast={toast} />
           </div>
           <div className="mx-auto flex w-[70%] justify-between" aria-hidden>
             <div className="h-2 w-[7%] rounded-b bg-neutral-800 md:h-4" />
@@ -374,15 +356,11 @@ export default function TvHome() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2 font-sans">
-          <RemoteButton onClick={() => press("left")} label="Left">◀</RemoteButton>
-          <RemoteButton onClick={() => press("right")} label="Right">▶</RemoteButton>
-          <RemoteButton onClick={() => press(appsOpen ? "up" : "down")} label={appsOpen ? "Up" : "Down"}>
-            {appsOpen ? "▲ back" : "▼ all apps"}
-          </RemoteButton>
+          <RemoteButton onClick={() => press("left")} label="Previous picture">◀</RemoteButton>
+          <RemoteButton onClick={() => press("right")} label="Next picture">▶</RemoteButton>
           <RemoteButton onClick={() => press("home")} label="Home">⌂ home</RemoteButton>
           <RemoteButton onClick={() => press("sleep")} label="Sleep">☾ sleep</RemoteButton>
           <RemoteButton onClick={() => press("menu")} label="Hold Menu">≡ odds {odds ? "off" : "on"}</RemoteButton>
-          <RemoteButton onClick={() => nextArt(1)} label="Next picture">next picture</RemoteButton>
           <RemoteButton onClick={() => fileRef.current?.click()} label="Try your own picture">+ try your picture</RemoteButton>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => tryYours(e.target.files?.[0])} />
         </div>

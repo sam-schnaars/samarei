@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, type MouseEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { getToolBySlug } from "./toolsData";
+import { TvPreview } from "./TvHome";
 
 type Visual =
   | { kind: "image"; src: string; alt: string; portrait?: boolean; bg?: string }
   | { kind: "video"; src: string; poster: string; bg: string }
-  | { kind: "text"; label: string };
+  | { kind: "text"; label: string }
+  | { kind: "tv" };
 
 type Project = {
   title: string;
@@ -85,11 +87,7 @@ const projects: Project[] = [
     ],
     cta: "see the tv",
     tool: "tv",
-    visual: {
-      kind: "image",
-      src: "/tv/home.webp",
-      alt: "My TV's custom home screen: a Francis Bacon painting behind a pixel clock and a dock of six apps",
-    },
+    visual: { kind: "tv" },
   },
   {
     title: "fake text meme generator",
@@ -134,6 +132,7 @@ const projects: Project[] = [
 ];
 
 function VisualBlock({ v }: { v: Visual }) {
+  if (v.kind === "tv") return <TvPreview />;
   if (v.kind === "video") {
     return (
       <div className="flex justify-center rounded-lg py-8" style={{ background: v.bg }}>
