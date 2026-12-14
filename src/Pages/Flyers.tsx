@@ -40,6 +40,15 @@ const LABELS: Record<OptionKey, string> = {
   recycle: `“Recycle me after” mark · +${money(RECYCLE_PRICE)}`,
 };
 
+/** What the print dropdown starts on, shown as "Recommended settings". */
+const RECOMMENDED: Record<OptionKey, string> = {
+  finish: "uncoated",
+  ink: "color",
+  edge: "bleed",
+  orientation: "portrait",
+  recycle: "none",
+};
+
 const eyebrow = "text-[11px] uppercase tracking-[0.28em] text-gray-500 font-sans";
 const field =
   "w-full bg-transparent border-0 border-b border-gray-300 py-2.5 text-lg focus:outline-none focus:border-black placeholder:text-gray-400";
@@ -56,13 +65,7 @@ export default function Flyers() {
   const [place, setPlace] = useState("");
   const [design, setDesign] = useState("");
   const [email, setEmail] = useState("");
-  const [opts, setOpts] = useState<Record<OptionKey, string>>({
-    finish: "uncoated",
-    ink: "color",
-    edge: "bleed",
-    orientation: "portrait",
-    recycle: "none",
-  });
+  const [opts, setOpts] = useState<Record<OptionKey, string>>(RECOMMENDED);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [startedAt] = useState(() => Date.now());
@@ -74,6 +77,7 @@ export default function Flyers() {
   }, []);
 
   const total = PRICE + (opts.recycle === "none" ? 0 : RECYCLE_PRICE);
+  const isRecommended = (Object.keys(RECOMMENDED) as OptionKey[]).every((k) => opts[k] === RECOMMENDED[k]);
   const summary = [OPTIONS.finish, OPTIONS.ink, OPTIONS.edge, OPTIONS.orientation]
     .map((list, i) => list.find(([id]) => id === opts[(["finish", "ink", "edge", "orientation"] as const)[i]])?.[1])
     .join(", ");
@@ -212,16 +216,35 @@ export default function Flyers() {
                 />
               </label>
 
-              <details className="group border-y border-gray-200 py-4">
-                <summary className="cursor-pointer list-none flex justify-between items-baseline gap-4">
-                  <span className={eyebrow}>Print</span>
-                  <span className="text-sm text-gray-600 text-right">
-                    {summary}
-                    {opts.recycle !== "none" ? `, recycle mark on ${opts.recycle}` : ""}
-                    <span className="ml-2 inline-block transition-transform group-open:rotate-45">+</span>
+              <div>
+              <span className={eyebrow}>Print settings</span>
+              <details className="group mt-3 border border-gray-300 rounded-2xl open:border-black transition-colors">
+                <summary className="cursor-pointer list-none flex justify-between items-center gap-4 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
+                  <span className="text-lg">
+                    {isRecommended ? (
+                      "Recommended settings"
+                    ) : (
+                      <span className="text-base">
+                        {summary}
+                        {opts.recycle !== "none" ? `, recycle mark on ${opts.recycle}` : ""}
+                      </span>
+                    )}
                   </span>
+                  <svg aria-hidden="true" viewBox="0 0 12 8" className="w-3 shrink-0 transition-transform group-open:rotate-180">
+                    <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                  </svg>
                 </summary>
-                <div className="mt-6 flex flex-col gap-5">
+                <div className="px-5 pb-5 pt-2 border-t border-gray-200 flex flex-col gap-5">
+                  <p className="mt-2 text-sm text-gray-500">
+                    {isRecommended
+                      ? "Uncoated paper, full color, full bleed, portrait. Our pick for most flyers."
+                      : "You've changed the recommended settings."}
+                    {!isRecommended && (
+                      <button type="button" onClick={() => setOpts(RECOMMENDED)} className="ml-2 underline text-black">
+                        Reset
+                      </button>
+                    )}
+                  </p>
                   {(Object.keys(OPTIONS) as OptionKey[]).map((k) => (
                     <div key={k} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <span className="text-sm text-gray-600">{LABELS[k]}</span>
@@ -252,6 +275,7 @@ export default function Flyers() {
                   </p>
                 </div>
               </details>
+              </div>
 
               {/* Honeypot: hidden from people, irresistible to bots. */}
               <input
