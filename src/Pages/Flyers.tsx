@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 
 // samarei.com/flyers: a $100 service that prints 15 posters on recycled stock and puts them up
 // around one of four Bay Area places. Orders go out as an email to Sam; payment is settled after.
@@ -15,6 +15,7 @@ type RecycleId = (typeof RECYCLE_CHOICES)[number]["id"];
 const money = (n: number) => `$${n % 1 ? n.toFixed(2) : n}`;
 
 const ORDER_EMAIL = "samschnaars@berkeley.edu";
+const paidReturn = () => new URLSearchParams(window.location.search).has("paid");
 
 const PAPER = {
   name: "Neenah Environment PC 100",
@@ -83,41 +84,34 @@ export default function Flyers() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
-  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [startedAt] = useState(() => Date.now());
+  const [website, setWebsite] = useState("");
+  const [paid] = useState(paidReturn);
 
   const cityInfo = CITIES.find((c) => c.id === city);
 
-  const summary = useMemo(() => {
-    const pick = (k: OptionKey) => OPTIONS[k].choices.find((c) => c.id === opts[k])?.name;
-    return [
-      `Flyer order: ${COUNT} posters, ${money(total)}`,
-      "",
-      `City: ${cityInfo?.name ?? ""}`,
-      `Where: ${place}`,
-      "",
-      `Paper: ${PAPER.name}, ${PAPER.spec}`,
-      `Finish: ${pick("finish")}`,
-      `Ink: ${pick("ink")}`,
-      `Edge: ${pick("edge")}`,
-      `Orientation: ${pick("orientation")}`,
-      `"Recycle me after" mark: ${recycle === "none" ? "no" : `${recycle} (+${money(RECYCLE_PRICE)})`}`,
-      "",
-      `Design: ${design}`,
-      `Name: ${name}`,
-      `Email: ${email}`,
-    ].join("\n");
-  }, [cityInfo, place, opts, recycle, total, design, name, email]);
-
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!city || !cityInfo) return setError("Choose a city. We post in Berkeley, San Francisco, Stanford and San José only.");
     if (!place.trim()) return setError(`Tell us where in ${cityInfo.name} you want them.`);
     if (!design.trim()) return setError("Add a link to your flyer design.");
     if (!email.trim()) return setError("Add your email so we can confirm the order.");
     setError("");
-    const subject = `Flyer order · ${cityInfo.name} · ${place.trim()}`;
-    window.location.href = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
-    setSent(true);
+    setSending(true);
+    try {
+      const res = await fetch("/api/flyers", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ city: cityInfo.name, place, ...opts, recycle, design, name, email, website, startedAt }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.checkoutUrl) throw new Error(body.error || "Something went wrong. Try again.");
+      window.location.href = body.checkoutUrl;
+    } catch (err) {
+      setError((err as Error).message);
+      setSending(false);
+    }
   };
 
   return (
@@ -137,6 +131,17 @@ export default function Flyers() {
       </section>
 
       <div className="mx-[5vw] border-t border-black" />
+
+      {paid && (
+        <div className="px-[5vw] py-16 text-center border-b border-gray-200" role="status">
+          <p className={eyebrow}>Order received</p>
+          <p className="mt-4 text-4xl italic">Thank you. Your posters are in the queue.</p>
+          <p className="mt-4 text-gray-600">
+            We'll email you when they're printed and again when they're up. Questions:{" "}
+            <a className="underline" href={`mailto:${ORDER_EMAIL}`}>{ORDER_EMAIL}</a>
+          </p>
+        </div>
+      )}
 
       <form onSubmit={submit} className="px-[5vw] max-w-5xl mx-auto" noValidate>
         {/* I. Place */}
@@ -297,19 +302,27 @@ export default function Flyers() {
               </p>
             </div>
             <div className="flex flex-col items-start sm:items-end gap-3">
-              <button type="submit" className="bg-black text-white py-4 px-12 rounded-full text-lg hover:opacity-85 transition-opacity">
-                Request order
+              <button
+                type="submit"
+                disabled={sending}
+                className="bg-black text-white py-4 px-12 rounded-full text-lg hover:opacity-85 transition-opacity disabled:opacity-50"
+              >
+                {sending ? "One moment…" : `Pay ${money(total)}`}
               </button>
-              <p className="text-xs text-gray-500 font-sans">Opens an email to confirm. Pay once we reply.</p>
+              <p className="text-xs text-gray-500 font-sans">Secure checkout by Whop.</p>
             </div>
           </div>
           {error && <p className="mt-6 text-red-700" role="alert">{error}</p>}
-          {sent && !error && (
-            <p className="mt-6 text-gray-600" aria-live="polite">
-              Your email app should be open with the order. If not, write to{" "}
-              <a className="underline" href={`mailto:${ORDER_EMAIL}`}>{ORDER_EMAIL}</a>.
-            </p>
-          )}
+          {/* Honeypot: hidden from people, irresistible to bots. */}
+          <input
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+          />
         </Section>
       </form>
       <div className="h-24" />

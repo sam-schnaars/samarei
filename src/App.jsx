@@ -6,6 +6,7 @@ import ImageGalleryComponent from './Pages/DesignGallery.tsx';
 import SubmitArt from './Pages/SubmitArt.tsx';
 import TvArtReview from './Pages/TvArtReview.tsx';
 import Flyers from './Pages/Flyers.tsx';
+import FlyerOrders from './Pages/FlyerOrders.tsx';
 import './App.css';
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
           <Route path="/submit" element={<SubmitArt />} />
           <Route path="/tv-art" element={<TvArtReview />} />
           <Route path="/flyers" element={<Flyers />} />
+          <Route path="/flyer-orders" element={<FlyerOrders />} />
           <Route path="/:toolSlug" element={<HomePage />} />
         </Route>
       </Routes>
