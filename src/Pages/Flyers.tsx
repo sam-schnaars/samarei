@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import poleWebp from "../assets/flyer-pole.webp";
+import poleJpg from "../assets/flyer-pole.jpg";
 
 // samarei.com/flyers: a $100 service that prints 15 posters on recycled stock and puts them up in one of
 // four Bay Area places. One short form, then Whop checkout. Agents can order the same way through
@@ -110,21 +112,29 @@ export default function Flyers() {
       <section className="px-[5vw] pt-10 md:pt-16 pb-20 grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-16 max-w-7xl mx-auto">
         {/* Photo */}
         <figure className="m-0 self-start lg:sticky lg:top-8">
-          <img
-            src="/flyers/pole.webp"
+          <picture>
+            <source srcSet={poleWebp} type="image/webp" />
+            <img
+            src={poleJpg}
             alt="A white flyer with a QR code wrapped onto a street pole as people walk past"
             width={1024}
             height={768}
             fetchPriority="high"
             className="w-full aspect-[4/3] lg:aspect-[4/5] object-cover object-[30%_50%]"
-          />
+            />
+          </picture>
           <figcaption className="mt-3 text-xs font-sans text-gray-400 tracking-wide">One sheet, one pole, everyone who walks past.</figcaption>
-          <aside className="mt-8 pl-5 border-l border-black max-w-md">
+          <aside className="relative mt-8 pl-5 max-w-md">
+            <span aria-hidden="true" className="absolute left-0 inset-y-0 w-[2px] rounded-full"
+              style={{ backgroundImage: "linear-gradient(180deg, #6fb98a, #36a3a0, #9b8cf2)" }}
+            />
             <p className="text-lg italic leading-relaxed">
               A note: I won't hang poorly designed flyers, especially poorly generated AI ones. If yours isn't there
               yet, I'll connect you with local artists and designers who can make it.
             </p>
-            <p className="mt-3 text-2xl italic">— Sam</p>
+            <p className="mt-3 text-2xl italic">
+              <span className="grad-text">— Sam</span>
+            </p>
             <a
               href={`mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("Flyer design: introduce me to a designer")}`}
               className="mt-3 inline-block text-xs font-sans uppercase tracking-[0.2em] border-b border-black pb-0.5 hover:opacity-60"
