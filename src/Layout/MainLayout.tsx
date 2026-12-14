@@ -11,6 +11,7 @@ const MainLayout = () => {
                 <nav className="space-x-4">
                     <Link to="/people" className="text-lg font-serif text-black">cool people</Link>
                     <Link to="/art" className="text-lg font-serif text-black">art</Link>
+                    <Link to="/flyers" className="text-lg font-serif text-black">flyers</Link>
                 </nav>
             </header>
             <Outlet />
