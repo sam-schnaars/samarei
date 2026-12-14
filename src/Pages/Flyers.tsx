@@ -115,6 +115,19 @@ export default function Flyers() {
             className="w-full aspect-[4/3] lg:aspect-[4/5] object-cover object-[30%_50%]"
           />
           <figcaption className="mt-3 text-xs font-sans text-gray-400 tracking-wide">One sheet, one pole, everyone who walks past.</figcaption>
+          <aside className="mt-8 pl-5 border-l border-black max-w-md">
+            <p className="text-lg italic leading-relaxed">
+              A note: I won't hang poorly designed flyers, especially poorly generated AI ones. If yours isn't there
+              yet, I'll connect you with local artists and designers who can make it.
+            </p>
+            <p className="mt-3 text-2xl italic">— Sam</p>
+            <a
+              href={`mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("Flyer design: introduce me to a designer")}`}
+              className="mt-3 inline-block text-xs font-sans uppercase tracking-[0.2em] border-b border-black pb-0.5 hover:opacity-60"
+            >
+              Meet a designer
+            </a>
+          </aside>
         </figure>
 
         {/* Order */}

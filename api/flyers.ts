@@ -66,6 +66,8 @@ const CATALOG = {
     request: { city: "Berkeley", place: "Sproul Plaza", design: "https://example.com/flyer.pdf", email: "you@example.com" },
     response: { id: "m5x2k9-1a2b3c4d5e6f7a8b", status: "unpaid", price: 100, checkoutUrl: CHECKOUT.plain.url },
   },
+  designStandard:
+    "Sam won't hang poorly designed flyers, especially poorly generated AI ones, and can connect you with local artists and designers. Email the contact address for an introduction.",
   errors: "4xx responses are { error, field } where field names the input to fix.",
   contact: "samschnaars@berkeley.edu",
   page: "https://www.samarei.com/flyers",

@@ -27,4 +27,6 @@ Optional: `name`, `finish` (uncoated | satin), `ink` (color | mono), `edge` (ble
 
 The 201 response has `checkoutUrl` (Whop). A person pays there; the order is placed once paid. Use the same email at checkout. Errors are `{ "error": "...", "field": "..." }`. CORS is open. 10 orders per hour per person.
 
+Design standard: Sam won't hang poorly designed flyers, especially poorly generated AI ones. Sam can connect you with local artists and designers. Ask at the email below.
+
 Only these four places are served. Questions: samschnaars@berkeley.edu
