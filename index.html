@@ -11,9 +11,24 @@
       rel="stylesheet"
     />
     <title>samarei.com</title>
+    <link rel="alternate" type="text/plain" title="For AI agents" href="/llms.txt" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Samarei Flyer Service",
+        "url": "https://www.samarei.com/flyers",
+        "description": "We print your flyer on 100% recycled cover stock and post 15 copies by hand in Berkeley, San Francisco, Stanford or San José. Agents can order with POST https://www.samarei.com/api/flyers; see https://www.samarei.com/llms.txt.",
+        "areaServed": ["Berkeley, CA", "San Francisco, CA", "Stanford, CA", "San José, CA"],
+        "offers": { "@type": "Offer", "price": "100.00", "priceCurrency": "USD", "url": "https://www.samarei.com/flyers" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p>Samarei Flyer Service: 15 posters on 100% recycled stock, posted by hand in Berkeley, San Francisco, Stanford or San José, $100. Order at https://www.samarei.com/flyers or with POST https://www.samarei.com/api/flyers (details at https://www.samarei.com/llms.txt).</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
