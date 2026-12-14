@@ -5,6 +5,15 @@ import React, { useMemo, useState } from "react";
 
 const PRICE = 100;
 const COUNT = 15;
+const RECYCLE_PRICE = 0.5;
+const RECYCLE_CHOICES = [
+  { id: "none", name: "No mark", note: "Just your design" },
+  { id: "front", name: "Front", note: "Small, set in the bottom corner" },
+  { id: "back", name: "Back", note: "Centered on the reverse, invisible from the street" },
+] as const;
+type RecycleId = (typeof RECYCLE_CHOICES)[number]["id"];
+const money = (n: number) => `$${n % 1 ? n.toFixed(2) : n}`;
+
 const ORDER_EMAIL = "samschnaars@berkeley.edu";
 
 const PAPER = {
@@ -68,6 +77,8 @@ export default function Flyers() {
     edge: "bleed",
     orientation: "portrait",
   });
+  const [recycle, setRecycle] = useState<RecycleId>("none");
+  const total = PRICE + (recycle === "none" ? 0 : RECYCLE_PRICE);
   const [design, setDesign] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -79,7 +90,7 @@ export default function Flyers() {
   const summary = useMemo(() => {
     const pick = (k: OptionKey) => OPTIONS[k].choices.find((c) => c.id === opts[k])?.name;
     return [
-      `Flyer order: ${COUNT} posters, $${PRICE}`,
+      `Flyer order: ${COUNT} posters, ${money(total)}`,
       "",
       `City: ${cityInfo?.name ?? ""}`,
       `Where: ${place}`,
@@ -89,12 +100,13 @@ export default function Flyers() {
       `Ink: ${pick("ink")}`,
       `Edge: ${pick("edge")}`,
       `Orientation: ${pick("orientation")}`,
+      `"Recycle me after" mark: ${recycle === "none" ? "no" : `${recycle} (+${money(RECYCLE_PRICE)})`}`,
       "",
       `Design: ${design}`,
       `Name: ${name}`,
       `Email: ${email}`,
     ].join("\n");
-  }, [cityInfo, place, opts, design, name, email]);
+  }, [cityInfo, place, opts, recycle, total, design, name, email]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -218,6 +230,31 @@ export default function Flyers() {
               </fieldset>
             ))}
           </div>
+
+          <fieldset className="mt-16" data-recycle>
+            <legend className={eyebrow}>Recycle me after · +{money(RECYCLE_PRICE)}</legend>
+            <div className="mt-4 grid sm:grid-cols-[1fr_200px] gap-10 items-center">
+              <div className="flex flex-col">
+                {RECYCLE_CHOICES.map((c) => {
+                  const on = recycle === c.id;
+                  return (
+                    <label key={c.id} className="flex gap-4 items-baseline py-3 border-b border-gray-200 cursor-pointer group">
+                      <input type="radio" name="recycle" value={c.id} checked={on} onChange={() => setRecycle(c.id)} className="sr-only" />
+                      <span
+                        aria-hidden="true"
+                        className={`shrink-0 w-2.5 h-2.5 rounded-full border border-black translate-y-[-1px] ${on ? "bg-black" : "group-hover:bg-gray-200"}`}
+                      />
+                      <span className="flex-1">
+                        <span className={`text-xl ${on ? "italic" : ""}`}>{c.name}</span>
+                        <span className="block text-sm text-gray-500">{c.note}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <RecyclePreview where={recycle} landscape={opts.orientation === "landscape"} />
+            </div>
+          </fieldset>
         </Section>
 
         {/* IV. Order */}
@@ -253,9 +290,10 @@ export default function Flyers() {
           <div className="mt-16 pt-8 border-t border-black flex flex-col sm:flex-row sm:items-end justify-between gap-8">
             <div>
               <p className={eyebrow}>Total</p>
-              <p className="mt-2 text-6xl italic">${PRICE}</p>
+              <p className="mt-2 text-6xl italic">{money(total)}</p>
               <p className="mt-1 text-sm text-gray-500">
                 {COUNT} posters{cityInfo ? `, ${cityInfo.name}` : ""}
+                {recycle !== "none" ? ", with recycle mark" : ""}
               </p>
             </div>
             <div className="flex flex-col items-start sm:items-end gap-3">
@@ -288,5 +326,36 @@ function Section({ numeral, title, children }: { numeral: string; title: string;
       </div>
       <div className="min-w-0">{children}</div>
     </section>
+  );
+}
+
+/** A tiny poster showing where the "recycle me after" mark lands, front or back. */
+function RecyclePreview({ where, landscape }: { where: RecycleId; landscape: boolean }) {
+  const back = where === "back";
+  const mark = (
+    <span className="font-sans uppercase tracking-[0.18em] text-[7px] leading-none text-gray-700 whitespace-nowrap">
+      {"\u267B\uFE0E"} Recycle me after
+    </span>
+  );
+  return (
+    <div className="flex flex-col items-center gap-3" aria-hidden="true">
+      <div
+        className={`relative border border-gray-300 shadow-sm transition-all duration-300 ${landscape ? "w-[180px] h-[120px]" : "w-[120px] h-[180px]"} ${
+          back ? "bg-[#f7f6f2]" : "bg-gray-100"
+        }`}
+      >
+        {!back && (
+          <div className="absolute inset-3 flex flex-col justify-center gap-1.5 px-1">
+            <div className="h-2.5 w-3/4 bg-gray-800" />
+            <div className="h-2.5 w-1/2 bg-gray-800" />
+            <div className="mt-2 h-1 w-2/3 bg-gray-400" />
+            <div className="h-1 w-1/2 bg-gray-400" />
+          </div>
+        )}
+        {where === "front" && <div className="absolute bottom-2 right-2">{mark}</div>}
+        {back && <div className="absolute inset-0 grid place-items-center">{mark}</div>}
+      </div>
+      <span className="text-xs font-sans text-gray-400 tracking-wide">{back ? "Reverse" : "Front"}</span>
+    </div>
   );
 }
