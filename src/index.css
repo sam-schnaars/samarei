@@ -64,7 +64,7 @@
   .grad-btn:focus-visible { animation: none; }
 }
 
-/* Hero: "creative" letter by letter, the color wave drifting through them, and the floating "i" */
+/* Hero: "creative" letter by letter, the color wave drifting through them, and the floating dot of its "i" */
 .creative-word {
   display: inline-block;
   cursor: pointer;
@@ -72,6 +72,7 @@
 }
 
 .creative-letter {
+  position: relative;
   display: inline-block;
   color: #6fb98a;
   animation: creative-cycle var(--creative-speed) ease-in-out infinite alternate;
@@ -86,19 +87,26 @@
   100% { color: #9b8cf2; }
 }
 
-.hero-float-i {
-  display: inline-block;
-  animation: hero-float 3.2s ease-in-out infinite;
+.creative-tittle {
+  position: absolute;
+  left: 50%;
+  top: 0.2em;
+  width: 0.13em;
+  height: 0.13em;
+  margin-left: -0.065em;
+  border-radius: 50%;
+  background: currentColor;
+  animation: tittle-float 3.2s ease-in-out infinite;
 }
 
-@keyframes hero-float {
+@keyframes tittle-float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-0.09em); }
+  50% { transform: translateY(-0.14em); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .creative-letter,
-  .hero-float-i { animation: none; }
+  .creative-tittle { animation: none; }
 }
 
 /* Button dust can fly past the page edge; clip it so it never causes a sideways scroll */

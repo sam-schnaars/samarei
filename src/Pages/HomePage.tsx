@@ -24,7 +24,7 @@ const Hero = () => {
         {/* Hero Header Section */}
         <div className="h-screen w-full flex flex-col justify-center">
             <h1 className="ml-[5vw] mb-[15vh] text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-normal text-black leading-tight tracking-tight">
-                <HeroHeadline first={description || ''} final={(description || '').replace("I'm Sam Schnaars", "i'm sam schnaars")} />
+                <HeroHeadline first={description || ''} final={description || ''} />
             </h1>
           <div className="absolute mt-[70vh] ml-[5vw]">
             <section className="flex gap-8">

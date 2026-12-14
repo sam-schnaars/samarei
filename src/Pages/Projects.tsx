@@ -194,15 +194,17 @@ export default function Projects() {
     const tool = getToolBySlug(openSlug);
     const previous = document.title;
     if (tool) document.title = `${tool.title} — samarei.com`;
-    const id = window.setTimeout(
-      () => openRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      60,
-    );
+    // Scroll to a tool when it's opened, but not when the page is refreshed on its link.
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const reloaded = nav?.type === "reload" && performance.now() < 3000;
+    const id = reloaded
+      ? undefined
+      : window.setTimeout(() => openRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => {
       document.title = previous;
-      window.clearTimeout(id);
+      if (id !== undefined) window.clearTimeout(id);
       window.removeEventListener("keydown", onKey);
     };
   }, [openSlug, close]);

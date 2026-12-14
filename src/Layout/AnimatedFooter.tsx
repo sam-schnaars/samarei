@@ -118,7 +118,10 @@ const MovingS = () => {
       </div>
       
       <div className="mt-4 text-sm font-serif">
-         <a href="mailto:samschnaars@berkeley.edu">work with me: samschnaars@berkeley.edu</a>
+        <div className="flex items-baseline justify-between gap-4 mb-3">
+          <a href="mailto:samschnaars@berkeley.edu">work with me: samschnaars@berkeley.edu</a>
+          <span className="font-sans text-[11px] text-gray-400 tabular-nums">v{SITE_VERSION}</span>
+        </div>
         <div className="w-full max-w-md mb-4">
           <input
             type="range"
@@ -130,7 +133,6 @@ const MovingS = () => {
             className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-200 accent-black"
           />
       </div>
-        <p className="font-sans text-[11px] text-gray-400 tabular-nums">v{SITE_VERSION}</p>
       </div>
     </div>
   );

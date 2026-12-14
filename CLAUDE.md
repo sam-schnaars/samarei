@@ -14,6 +14,10 @@ This section is a living record of Sam's design preferences.
 
 **Keep it current.** Whenever you learn something new about Sam's design taste, update this section in the same session without waiting to be asked. That includes a choice between previewed options, a correction ("no, make it…"), something he says he likes or dislikes, or a pattern across his decisions. Add new points, edit ones that changed, and remove ones he has reversed. Keep each point short and concrete, and name the file or CSS class where it lives.
 
+### Alignment and polish
+- Always align things and make them beautiful: line up edges and baselines, keep spacing even, and check the result in a screenshot at phone and desktop width before pushing. Example: the footer version sits on the same baseline as the email, right-aligned (`src/Layout/AnimatedFooter.tsx`).
+- A refresh always starts at the top of the page; never jump the visitor down (`src/main.jsx`, `src/Pages/Projects.tsx`).
+
 ### Speed is a design rule
 - Latency is not an option. Everything must be beautiful **and** extremely fast.
 - Animations never delay what the user asked for. Clicks, navigation, opening a tool and submitting a form happen instantly, and any effect plays alongside or after, never before.
@@ -24,10 +28,10 @@ This section is a living record of Sam's design preferences.
 - He wants visual previews of a few options before he chooses. Show him two or three variants (for example, short-named options like Mist / Scatter / Rise) instead of picking one yourself.
 
 ### Voice and copy
-- Hero headline: "I'm Sam Schnaars, a creative technologist; scroll down to learn more about me." (`siteData.ts`). It types once capitalized, erases, then types a final time as "i'm sam schnaars, …" and stays lowercase (`src/components/HeroHeadline.tsx`).
+- Hero headline: "I'm Sam Schnaars, a creative technologist; scroll down to learn more about me." (`siteData.ts`). It types, erases and types again, capitalized both times (`src/components/HeroHeadline.tsx`). Sam tried a lowercase second pass and reverted it.
 
 ### Type
-- The hero uses the Newsreader serif with a typewriter reveal (`src/components/HeroHeadline.tsx`). In the final lowercase line the "i" floats gently (`.hero-float-i`).
+- The hero uses the Newsreader serif with a typewriter reveal (`src/components/HeroHeadline.tsx`). Only the dot of the "i" in "creative" floats; the stem stays put (`.creative-tittle`, drawn over a dotless ı).
 
 ### Color and the "creative" gradient
 - The signature gradient runs green → teal → lavender and drifts every 6s (`.creative-gradient`, `src/index.css`).

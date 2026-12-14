@@ -27,7 +27,7 @@ type DetailedBioProps = {
 
 // Shown in the footer. Bump on every push to main (patch +1, more for big releases) so Sam can
 // tell when a deploy has landed.
-export const SITE_VERSION = '2.4.0';
+export const SITE_VERSION = '2.4.1';
 
 export const siteData: SiteProps = {
   siteTitle: 'samarei.com',

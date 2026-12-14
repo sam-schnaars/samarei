@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 
-// The hero line types out capitalized ("I'm Sam Schnaars, …"), erases, then types a final time in
-// lowercase ("i'm sam schnaars, …") and stays. In the final version the "i" floats gently. The word
-// "creative" is drawn letter by letter in the drifting gradient: hovering nudges the letters apart
-// a little, and clicking (or tapping) blows them further; both settle back on their own.
+// The hero line types out, erases, and types again, then stays. The word "creative" is drawn letter
+// by letter in the drifting gradient, and the dot of its "i" floats on its own above a dotless stem.
+// Hovering nudges the letters apart a little, and clicking (or tapping) blows them further; both
+// settle back on their own.
 
 const TYPE_MS = 20;
 const DELETE_MS = 5;
@@ -55,7 +55,6 @@ export default function HeroHeadline({ first, final }: { first: string; final: s
   const source = phase === 'first' || phase === 'erase' ? first : final;
   const start = source.indexOf(WORD);
   const end = start + WORD.length;
-  const lowercase = phase === 'final' || phase === 'done';
 
   const click = () => {
     setSeed((s) => s + 1);
@@ -69,14 +68,7 @@ export default function HeroHeadline({ first, final }: { first: string; final: s
 
   return (
     <>
-      {lowercase && before.startsWith('i') ? (
-        <>
-          <span className="hero-float-i">i</span>
-          {before.slice(1)}
-        </>
-      ) : (
-        start < 0 ? text : before
-      )}
+      {start < 0 ? text : before}
       {typedWord && (
         <span
           className="creative-word"
@@ -104,7 +96,13 @@ export default function HeroHeadline({ first, final }: { first: string; final: s
                   transitionDuration: burst === 'click' ? '700ms' : '900ms',
                 }}
               >
-                {ch}
+                {ch === 'i' ? (
+                  <>
+                    ı<span className="creative-tittle" />
+                  </>
+                ) : (
+                  ch
+                )}
               </span>
             );
           })}
