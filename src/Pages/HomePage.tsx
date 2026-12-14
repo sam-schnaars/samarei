@@ -25,13 +25,28 @@ const Hero = () => {
 
   const { detailedBio1, detailedBio2, detailedBio3, detailedBio4 } = detailedBio;
 
+  // Paint the word "creative" with a soft gradient while it types out
+  const accentWord = 'creative';
+  const accentStart = (description || '').indexOf(accentWord);
+  const accentEnd = accentStart + accentWord.length;
+  const renderHeadline = () => {
+    if (accentStart < 0 || text.length <= accentStart) return text;
+    return (
+      <>
+        {text.slice(0, accentStart)}
+        <span className="creative-gradient">{text.slice(accentStart, Math.min(text.length, accentEnd))}</span>
+        {text.slice(accentEnd)}
+      </>
+    );
+  };
+
   return (
     <>
       <section className="bg-white text-black font-serif">
         {/* Hero Header Section */}
         <div className="h-screen w-full flex flex-col justify-center">
             <h1 className="ml-[5vw] mb-[15vh] text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-normal text-black leading-tight tracking-tight">
-                {text}
+                {renderHeadline()}
             </h1>
           <div className="absolute mt-[70vh] ml-[5vw]">
             <section className="flex gap-8">

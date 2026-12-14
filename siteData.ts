@@ -34,7 +34,7 @@ export const siteData: SiteProps = {
   linkedin: 'https://linkedin.com/in/sam-schnaars',
   externalHireLink: 'https://linkedin.com/in/sam-schnaars',
   externalHireLinkName: 'Linkedin',
-  description: `I'm Sam Schnaars, a product engineer; scroll down to learn more about me.`,
+  description: `I'm Sam Schnaars, a creative technologist; scroll down to learn more about me.`,
   footerBriefBio:
     'If you like what you see, please contact me anytime. Click the below gif!',
   siteKeywords:
