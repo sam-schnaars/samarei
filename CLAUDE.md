@@ -48,6 +48,7 @@ This section is a living record of Sam's design preferences.
 
 ### Projects list
 - Only the three headline projects get the big alternating layout, in this order: drone sim, living-room TV, Sammy Word. Everything else is a small card in a grid (two across on phones, three on desktop), hardest to easiest (`FEATURED` in `src/Pages/Projects.tsx`).
+- Every portrait visual uses the one shared phone frame (`PHONE` in `src/Pages/Projects.tsx`): 9:16, same bezel, radius and shadow, picture filling the screen. Sam noticed when the drone and Sammy Word phones didn't match.
 
 ### Art gallery
 - `/art` opens on Velázquez's Pope Innocent X, then Francis Bacon, then the rest shuffled on every visit (`FIRST` in `src/Pages/DesignGallery.tsx`).

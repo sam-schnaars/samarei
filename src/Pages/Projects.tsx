@@ -144,6 +144,11 @@ const projects: Project[] = [
   },
 ];
 
+// One phone frame for every portrait visual (the drone video, Sammy Word), so they match exactly:
+// same 9:16 shape, bezel, corner radius and shadow, with the picture filling the screen.
+const PHONE =
+  "h-[420px] md:h-[480px] w-auto aspect-[9/16] object-cover rounded-[28px] border-[5px] border-neutral-900 bg-black shadow-xl ring-1 ring-black/10";
+
 function VisualBlock({ v, compact }: { v: Visual; compact?: boolean }) {
   if (v.kind === "tv") return <TvPreview />;
   if (compact && v.kind === "image") {
@@ -169,7 +174,7 @@ function VisualBlock({ v, compact }: { v: Visual; compact?: boolean }) {
           playsInline
           preload="metadata"
           aria-label="Real footage of the drone taking off, flying and dropping its payload"
-          className="h-[420px] md:h-[480px] w-auto aspect-[9/16] rounded-[28px] border-4 border-black/80 shadow-xl bg-black"
+          className={PHONE}
         />
       </div>
     );
@@ -189,7 +194,7 @@ function VisualBlock({ v, compact }: { v: Visual; compact?: boolean }) {
           alt={v.alt}
           loading="lazy"
           decoding="async"
-          className="h-[420px] md:h-[480px] w-auto rounded-[28px] border-4 border-black/80 shadow-xl"
+          className={PHONE}
         />
       </div>
     );
