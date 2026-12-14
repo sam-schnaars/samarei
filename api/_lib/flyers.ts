@@ -3,7 +3,7 @@
 import { list, put } from "@vercel/blob";
 import { randomBytes } from "node:crypto";
 
-export const CITIES = ["Berkeley", "San Francisco", "Stanford", "San José"] as const;
+export const CITIES = ["Berkeley", "San Francisco", "Stanford"] as const;
 export const STATUSES = ["unpaid", "paid", "printed", "posted", "cancelled"] as const;
 export type Status = (typeof STATUSES)[number];
 

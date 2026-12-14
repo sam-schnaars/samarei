@@ -4,7 +4,7 @@
 
 ## Samarei Flyer Service
 
-We print your flyer on 100% recycled cover stock (Neenah Environment PC 100, 100 lb cover, 12 x 18 in) and post 15 copies by hand at the place you choose in Berkeley, San Francisco, Stanford or San José. $100 for 15. Add a small "Recycle me after" mark for $0.50.
+We print your flyer on 100% recycled cover stock (Neenah Environment PC 100, 100 lb cover, 12 x 18 in) and post 15 copies by hand at the place you choose in Berkeley, San Francisco or Stanford. $100 for 15. Add a small "Recycle me after" mark for $0.50.
 
 - Page: https://www.samarei.com/flyers
 - Machine-readable description (fields, choices, prices, example): GET https://www.samarei.com/api/flyers
@@ -22,7 +22,7 @@ POST https://www.samarei.com/api/flyers with a JSON body:
 }
 ```
 
-Required: `city` (Berkeley | San Francisco | Stanford | San José), `place` (where in that city), `design` (https link to the flyer file), `email`.
+Required: `city` (Berkeley | San Francisco | Stanford), `place` (where in that city), `design` (https link to the flyer file), `email`.
 Optional: `name`, `finish` (uncoated | satin), `ink` (color | mono), `edge` (bleed | margin), `orientation` (portrait | landscape), `recycle` (none | front | back).
 
 The 201 response has `checkoutUrl` (Whop). A person pays there; the order is placed once paid. Use the same email at checkout. Errors are `{ "error": "...", "field": "..." }`. CORS is open. 10 orders per hour per person.

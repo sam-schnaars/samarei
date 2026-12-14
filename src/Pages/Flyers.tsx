@@ -22,7 +22,6 @@ const CITIES = [
   { name: "Berkeley", hint: "Sproul Plaza" },
   { name: "San Francisco", hint: "Valencia St." },
   { name: "Stanford", hint: "White Plaza" },
-  { name: "San José", hint: "SoFA District" },
 ] as const;
 type City = (typeof CITIES)[number]["name"];
 
@@ -152,7 +151,7 @@ export default function Flyers() {
           </h1>
           <p className="mt-6 max-w-lg text-lg text-gray-600 leading-relaxed">
             We print your flyer on 100% recycled cover stock and post it at the place you choose in Berkeley, San
-            Francisco, Stanford or San José. One price, {money(PRICE)}, for {COUNT}.
+            Francisco or Stanford. One price, {money(PRICE)}, for {COUNT}.
           </p>
 
           {paid ? (
@@ -170,7 +169,7 @@ export default function Flyers() {
             <form onSubmit={submit} noValidate className="mt-10 pt-8 border-t border-black flex flex-col gap-7" aria-label="Order flyers">
               <fieldset>
                 <legend className={eyebrow}>City</legend>
-                <div role="radiogroup" aria-label="City" className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div role="radiogroup" aria-label="City" className="mt-3 grid grid-cols-3 gap-2">
                   {CITIES.map((c) => (
                     <button
                       key={c.name}
@@ -178,7 +177,7 @@ export default function Flyers() {
                       role="radio"
                       aria-checked={city === c.name}
                       onClick={() => setCity(c.name)}
-                      className={`py-2.5 px-3 rounded-full border text-base transition-colors ${
+                      className={`py-2.5 px-1 rounded-full border text-[15px] sm:text-base whitespace-nowrap transition-colors ${
                         city === c.name ? "bg-black text-white border-black" : "border-gray-300 hover:border-black"
                       }`}
                     >

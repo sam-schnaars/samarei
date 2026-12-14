@@ -42,7 +42,7 @@ const fail = (field: string, error: string, status = 400) => reply({ error, fiel
 const CATALOG = {
   service: "Samarei Flyer Service",
   description:
-    "We print your flyer on 100% recycled cover stock and post 15 copies by hand at the place you choose in Berkeley, San Francisco, Stanford or San José.",
+    "We print your flyer on 100% recycled cover stock and post 15 copies by hand at the place you choose in Berkeley, San Francisco or Stanford.",
   price: { amount: CHECKOUT.plain.price, currency: "USD", posters: 15, recycleMarkAddOn: CHECKOUT.recycle.price - CHECKOUT.plain.price },
   paper: "Neenah Environment PC 100, 100 lb cover, 12 x 18 in, 100% recycled",
   howToOrder: [
@@ -102,8 +102,8 @@ export async function POST(request: Request): Promise<Response> {
     return reply({ id: "", checkoutUrl: checkout.url }, 201);
   }
 
-  const city = CITIES.find((c) => c.toLowerCase() === String(b.city ?? "").trim().toLowerCase().replace("san jose", "san josé"));
-  if (!city) return fail("city", "We post in Berkeley, San Francisco, Stanford and San José only.");
+  const city = CITIES.find((c) => c.toLowerCase() === String(b.city ?? "").trim().toLowerCase());
+  if (!city) return fail("city", "We post in Berkeley, San Francisco and Stanford only.");
   const place = clean(b.place, 120);
   if (!place) return fail("place", `Where in ${city}? For example a street, plaza or campus spot.`);
   const design = clean(b.design, 500);
