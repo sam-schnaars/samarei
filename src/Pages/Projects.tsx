@@ -109,9 +109,17 @@ const projects: Project[] = [
     },
   },
   {
+    title: "synillion",
+    blurb: "Krillion, but synonyms: seven words a day, and the rarer your answer, the deeper you sink.",
+    details: ["One hidden answer per word is the Synillion. New words at midnight Pacific, written by OpenAI once a day."],
+    cta: "start diving",
+    tool: "synillion",
+    visual: { kind: "text", label: "how deep can you go?" },
+  },
+  {
     title: "synonym generator",
-    blurb: "Synonyms and quotes from Llama on Groq.",
-    details: ["Bring your own Groq key; it stays in your browser."],
+    blurb: "Ten synonyms and three lines about any word, from OpenAI.",
+    details: ["Click a synonym to keep going down the rabbit hole."],
     cta: "find synonyms",
     tool: "synonyms",
     visual: { kind: "text", label: "words for words" },
@@ -234,7 +242,7 @@ export default function Projects() {
                   ))}
                   <a
                     {...linkProps}
-                    className="inline-block mt-6 bg-white text-black border border-black px-6 py-2 text-lg hover:bg-gray-100 transition-colors"
+                    className="grad-btn inline-block mt-6 text-black px-6 py-2 text-lg"
                   >
                     {isOpen ? "close" : p.cta} {isOpen ? "×" : p.tool ? "↓" : "→"}
                   </a>
