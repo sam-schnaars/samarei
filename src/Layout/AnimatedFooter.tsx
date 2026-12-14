@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { SITE_VERSION } from '../../siteData';
 
 const MovingS = () => {
   const [position, setPosition] = useState({ x: 50, y: 50 });
@@ -129,6 +130,7 @@ const MovingS = () => {
             className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-200 accent-black"
           />
       </div>
+        <p className="font-sans text-[11px] text-gray-400 tabular-nums">v{SITE_VERSION}</p>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@
 Sam likes seeing changes in prod, and anything can be corrected afterwards.
 - **Small changes:** commit and push straight to `main` as soon as they're done, without asking. Examples are copy tweaks, style changes, small fixes and doc updates like this file.
 - **Big or private changes:** ask before pushing. That means large features, anything risky to the live site, or anything that exposes private info (keys, personal data, unreleased work he hasn't shown yet).
+- **Bump the version on every push to `main`.** `SITE_VERSION` in `siteData.ts` shows in the footer, so Sam can tell when a deploy has landed. Add 1 to the last number for ordinary pushes (2.3.30 → 2.3.31), and bump more for genuinely big releases.
 - If the current branch has other uncommitted work, ship only the small change. Commit it onto `main` (for example from a worktree) and don't sweep in unrelated edits.
 
 ## Sam's design taste
