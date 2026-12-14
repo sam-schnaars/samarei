@@ -25,6 +25,8 @@ This section is a living record of Sam's design preferences.
 - `/` and `/people` are prerendered to HTML at build time and hydrated (`scripts/prerender.mjs`). Anything they render must give the same markup at build time and on the first client render: no `window`, `localStorage`, `Date` or `Math.random` output during render (read them in an effect, or see `useIsClient` in `src/Pages/TvHome.tsx`). Other routes render client-side from `spa.html`.
 - Tools load as their own chunks (`src/Pages/toolsData.tsx`); add new tools with `lazyTool(() => import(...))` so they never weigh down the home page.
 
+- AI answers stream in: the synonym generator shows each synonym and quote the moment its line arrives, with soft placeholders for what's still coming (`streamText` in `api/_lib/openai.ts`, `src/Pages/SynonymPage.tsx`). Prefer streaming for any new AI feature.
+
 ### How Sam likes to work
 - He often works from his phone, so check every design at phone width as well as desktop.
 - He wants visual previews of a few options before he chooses. Show him two or three variants (for example, short-named options like Mist / Scatter / Rise) instead of picking one yourself.
