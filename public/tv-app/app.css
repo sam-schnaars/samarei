@@ -1,0 +1,115 @@
+/* Quiet Home v2. One 1920x1080 stage, scaled to fit. Motion stays on transform and opacity: the TV's
+   MediaTek GPU repaints slowly, so nothing here blurs or reflows per frame. */
+:root {
+  --g: linear-gradient(100deg, #6fb98a 0%, #36a3a0 33%, #9b8cf2 66%, #6fb98a 100%);
+  --serif: "Newsreader", Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+body { font: 400 26px/1.35 var(--sans); color: #fff; -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; width: 1920px; height: 1080px; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+[hidden] { display: none !important; }
+.grad { background: var(--g); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: slide 6s ease-in-out infinite alternate; }
+@keyframes slide { from { background-position: 0 50%; } to { background-position: 100% 50%; } }
+
+/* Art: two layers crossfade; the visible one drifts very slowly. */
+#art .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.6s ease; }
+#art .layer.on { opacity: 1; animation: drift 60s linear both; }
+@keyframes drift { from { transform: scale(1.04); } to { transform: scale(1.1) translate(-1.2%, -.8%); } }
+#shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.12) 34%, rgba(0,0,0,0) 50%, rgba(0,0,0,.74) 100%); }
+#dim { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .4s; }
+body.deep #dim { opacity: .74; }
+
+/* Clock and greeting */
+#top { position: absolute; left: 120px; top: 96px; transition: opacity .3s, transform .4s var(--ease); text-shadow: 0 2px 24px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.4); }
+body.deep #top { opacity: 0; transform: translateY(-40px); }
+#greet { font: italic 300 38px/1 var(--serif); min-height: 38px; }
+#clock { font: 300 128px/1 var(--serif); letter-spacing: -2px; margin-top: 12px; }
+#date { font: 500 19px/1 var(--sans); letter-spacing: 4px; text-transform: uppercase; opacity: .7; margin-top: 18px; }
+/* Layout "corner": a small clock top right, the art does the talking */
+body.corner #top { left: auto; right: 120px; text-align: right; top: 84px; }
+body.corner #clock { font-size: 68px; letter-spacing: -1px; margin-top: 8px; }
+body.corner #greet { font-size: 28px; min-height: 28px; }
+/* Layout "center": the clock alone in the middle, like a clock on a wall */
+body.center #top { left: 0; right: 0; top: 250px; text-align: center; }
+body.center #clock { font-size: 176px; letter-spacing: -4px; }
+
+#caption { position: absolute; right: 120px; bottom: 336px; text-align: right; transition: opacity .3s, bottom .6s var(--ease); text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+#caption i { display: block; font: italic 400 30px/1.2 var(--serif); }
+#caption span { display: block; font-size: 18px; opacity: .7; margin-top: 6px; }
+body.deep #caption, body.corner #caption { opacity: 0; }
+
+/* Rows. The column slides as a whole; only the focused tile moves on its own. */
+#rows { position: absolute; left: 0; right: 0; top: 768px; transition: transform .42s var(--ease), opacity .6s; }
+.row { padding: 0 120px; margin-bottom: 60px; }
+body:not(.deep) .row + .row { opacity: 0; }
+.row { transition: opacity .3s; }
+.row h3 { font: 500 17px/1 var(--sans); letter-spacing: 3.5px; text-transform: uppercase; opacity: .6; margin: 0 0 22px 4px; }
+.row:first-child h3 { visibility: hidden; }
+.tiles { display: flex; gap: 30px; transition: transform .32s var(--ease); }
+.tile { position: relative; flex: none; width: 256px; height: 144px; border-radius: 18px; background: rgba(20,20,22,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); display: flex; flex-direction: column; justify-content: center; align-items: center; transition: transform .16s var(--ease); }
+.tile .name { font: 600 29px/1 var(--sans); letter-spacing: -.5px; }
+.tile .sub { position: absolute; left: -20px; right: -20px; top: 160px; font-size: 18px; opacity: 0; text-align: center; transition: opacity .16s; white-space: nowrap; }
+.tile::before { content: ""; position: absolute; inset: -7px; border-radius: 24px; padding: 3px; background: var(--g); background-size: 300% 100%; animation: slide 6s ease-in-out infinite alternate; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .12s; }
+.tile.on { transform: scale(1.07); z-index: 1; }
+.tile.on::before, .tile.on .sub { opacity: 1; }
+.tile.yoga { background: linear-gradient(135deg, rgba(111,185,138,.5), rgba(54,163,160,.32) 50%, rgba(155,140,242,.5)), rgba(12,14,14,.7); }
+.tile.yoga .name { font: italic 400 34px/1 var(--serif); letter-spacing: 0; }
+.tile.yoga .min { font: 500 14px/1 var(--sans); letter-spacing: 2.5px; text-transform: uppercase; opacity: .8; margin-top: 12px; }
+
+/* Polymarket odds: white numbers and a line, nothing behind them */
+#odds { position: absolute; right: 120px; top: 96px; width: 500px; text-shadow: 0 1px 6px rgba(0,0,0,.7); transition: opacity .3s; }
+#odds .t { display: flex; justify-content: space-between; font-size: 28px; }
+#odds svg { width: 100%; height: 100px; margin-top: 14px; overflow: visible; filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+#odds small { display: block; font-size: 16px; opacity: .7; margin-top: 8px; }
+body.corner #odds { top: 260px; }
+
+/* Menu: a dark sheet from the right */
+#menu { position: absolute; right: 0; top: 0; bottom: 0; width: 560px; padding: 120px 72px; background: rgba(8,9,10,.88); animation: in .24s var(--ease); }
+@keyframes in { from { transform: translateX(60px); opacity: 0; } }
+#menu h2 { font: 500 17px/1 var(--sans); letter-spacing: 3.5px; text-transform: uppercase; opacity: .55; margin-bottom: 36px; }
+#menu li { list-style: none; display: flex; justify-content: space-between; align-items: baseline; font: 400 42px/1 var(--serif); padding: 19px 0; opacity: .5; transition: opacity .1s, transform .16s var(--ease); }
+#menu li small { font: 500 16px/1 var(--sans); letter-spacing: 2.5px; text-transform: uppercase; }
+#menu li.on { opacity: 1; transform: translateX(10px); }
+
+/* Yoga */
+#yoga { position: absolute; inset: 0; background: #0b0d0d; animation: fadein .5s ease; overflow: hidden; }
+@keyframes fadein { from { opacity: 0; } }
+.aura b { position: absolute; width: 900px; height: 900px; border-radius: 50%; filter: blur(130px); opacity: .3; }
+.aura b:nth-child(1) { background: #6fb98a; left: -220px; top: -320px; animation: float1 26s ease-in-out infinite alternate; }
+.aura b:nth-child(2) { background: #36a3a0; left: 700px; top: 420px; animation: float2 31s ease-in-out infinite alternate; }
+.aura b:nth-child(3) { background: #9b8cf2; left: 1220px; top: -220px; animation: float1 37s ease-in-out infinite alternate-reverse; }
+@keyframes float1 { to { transform: translate(260px, 180px); } }
+@keyframes float2 { to { transform: translate(-300px, -160px); } }
+#breath { position: absolute; left: 230px; top: 200px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.06) 0 60%, rgba(255,255,255,0) 71%); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.12); transform: scale(.74); transition: transform 4s cubic-bezier(.45,0,.55,1), opacity .8s; }
+#breath.in { transform: scale(1); }
+#breath.out { transition-duration: 6s, .8s; }
+#breathword { position: absolute; left: 230px; width: 620px; top: 850px; text-align: center; font: italic 300 26px/1 var(--serif); opacity: .55; transition: opacity .8s; }
+#figure { position: absolute; left: 290px; top: 250px; width: 500px; height: 500px; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; transition: opacity .8s; }
+#pose { position: absolute; left: 1010px; top: 250px; width: 780px; }
+#pose small { font: 500 17px/1 var(--sans); letter-spacing: 3.5px; text-transform: uppercase; opacity: .55; }
+#pose h1 { font: 300 80px/1.05 var(--serif); letter-spacing: -1px; margin-top: 26px; }
+#pose em { display: block; font: italic 300 32px/1 var(--serif); opacity: .6; margin-top: 16px; }
+#pose p { font: 300 29px/1.5 var(--sans); opacity: .85; margin-top: 38px; max-width: 680px; }
+#left { font: 300 30px/1 var(--sans); font-variant-numeric: tabular-nums; opacity: .7; margin-top: 44px; }
+#left.paused::after { content: "  ·  paused"; font-style: italic; }
+#pose > * { transition: opacity .3s; }
+#pose.swap > * { opacity: 0; }
+#segs { position: absolute; left: 120px; right: 120px; bottom: 120px; display: flex; gap: 10px; transition: opacity .8s; }
+#segs i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; }
+#segs i::after { content: ""; display: block; height: 100%; background: var(--g); background-size: 300% 100%; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+#segs i.done::after { transform: none; }
+#hint { position: absolute; right: 120px; bottom: 60px; font-size: 18px; opacity: .45; }
+#yoga.end #figure, #yoga.end #breath, #yoga.end #breathword, #yoga.end #segs { opacity: 0; }
+#yoga.end #pose { left: 0; width: 100%; top: 360px; text-align: center; }
+#yoga.end #pose p { margin: 30px auto 0; }
+
+/* Gallery: only the art and its caption */
+body.gallery #top, body.gallery #rows, body.gallery #odds { opacity: 0; transition: opacity 1s; }
+body.gallery #shade { opacity: .4; }
+body.gallery #caption { opacity: 1; bottom: 96px; }
+
+#toast { position: absolute; left: 50%; bottom: 80px; transform: translate(-50%, 20px); padding: 18px 34px; border-radius: 40px; background: rgba(12,12,12,.88); font-size: 22px; opacity: 0; transition: opacity .2s, transform .3s var(--ease); white-space: nowrap; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }

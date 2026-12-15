@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Quiet Home v2: the TV's home screen. The TV's launcher shows this page full screen in a WebView, and
+     samarei.com/tv-sim shows the same page in a frame, so what you critique is what the TV runs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Quiet Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="stage">
+  <div id="art"><img class="layer on" alt=""><img class="layer" alt=""></div>
+  <div id="shade"></div>
+  <div id="dim"></div>
+
+  <header id="top">
+    <div id="greet"></div>
+    <div id="clock"></div>
+    <div id="date"></div>
+  </header>
+
+  <figure id="caption"><i></i><span></span></figure>
+  <div id="odds" hidden></div>
+
+  <main id="rows"></main>
+
+  <section id="yoga" hidden>
+    <div class="aura"><b></b><b></b><b></b></div>
+    <div id="breath"></div>
+    <div id="breathword">breathe in</div>
+    <svg id="figure" viewBox="0 0 100 100"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10" x2="90"><stop offset="0" stop-color="#6fb98a"/><stop offset=".5" stop-color="#36a3a0"/><stop offset="1" stop-color="#9b8cf2"/></linearGradient></defs><path stroke="url(#g)"/><circle r="5.2" stroke="url(#g)"/></svg>
+    <div id="pose">
+      <small></small>
+      <h1></h1>
+      <em></em>
+      <p></p>
+      <div id="left"></div>
+    </div>
+    <div id="segs"></div>
+    <div id="hint">OK to pause&ensp;·&ensp;◀ ▶ to skip&ensp;·&ensp;Back to stop</div>
+  </section>
+
+  <aside id="menu" hidden><h2>Menu</h2><ul></ul></aside>
+  <div id="toast"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

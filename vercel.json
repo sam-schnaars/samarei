@@ -27,6 +27,14 @@
       "destination": "/people.html"
     },
     {
+      "source": "/tv-sim",
+      "destination": "/tv-app/sim.html"
+    },
+    {
+      "source": "/tv-app",
+      "destination": "/tv-app/index.html"
+    },
+    {
       "source": "/((?!_vercel/|api/|mobile|sammyword).*)",
       "destination": "/spa.html"
     }

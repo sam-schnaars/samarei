@@ -1,0 +1,205 @@
+<!doctype html>
+<!-- samarei.com/tv-sim: the TV's real home screen (index.html, the same file the TV loads) in a frame,
+     driven by the remote drawn beside it. Arrow keys, Enter, Esc, H and M work too. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet Home, two · samarei</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root { --g: linear-gradient(100deg, #6fb98a 0%, #36a3a0 33%, #9b8cf2 66%, #6fb98a 100%); --gl: linear-gradient(100deg, #d6eedd 0%, #c9ebe8 33%, #e3ddfc 66%, #d6eedd 100%); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 400 16px/1.55 "Inter", system-ui, sans-serif; color: #111; background: #fff; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 5vw 80px; }
+nav { display: flex; justify-content: space-between; font: 400 15px "Newsreader", serif; margin-bottom: 56px; }
+nav a { color: #111; text-decoration: none; }
+.tag { font: 500 12px/1 "Inter"; letter-spacing: 2.5px; text-transform: uppercase; color: #888; }
+.tag b { display: inline-block; padding: 4px 9px; border-radius: 20px; background: var(--gl); color: #3b6b5a; font-weight: 600; letter-spacing: 1.5px; margin-left: 6px; }
+h1 { font: 400 clamp(30px, 4vw, 44px)/1.1 "Newsreader", serif; letter-spacing: -.5px; margin: 14px 0 10px; }
+.lede { font: 400 18px/1.55 "Newsreader", serif; color: #444; max-width: 640px; }
+.grad { background: var(--g); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: slide 6s ease-in-out infinite alternate; }
+@keyframes slide { from { background-position: 0 50%; } to { background-position: 100% 50%; } }
+
+.bench { display: grid; grid-template-columns: 1fr 150px; gap: 48px; align-items: center; margin-top: 44px; }
+.tv { position: relative; aspect-ratio: 16/9; background: #0a0a0a; border-radius: 10px; padding: 7px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45), 0 0 0 1px #000; }
+.tv iframe { width: 100%; height: 100%; border: 0; border-radius: 3px; display: block; background: #000; }
+.tv::after { content: ""; position: absolute; left: 50%; bottom: -16px; width: 22%; height: 10px; transform: translateX(-50%); border-radius: 0 0 8px 8px; background: linear-gradient(#1b1b1b, #2b2b2b); }
+.under { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pills span { font-size: 13px; color: #888; margin-right: 4px; }
+.pill { font: 500 14px "Inter"; padding: 7px 15px; border-radius: 30px; border: 1.5px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--g) border-box; background-size: 100% 100%, 300% 100%; cursor: pointer; color: #111; }
+.pill.on { background: var(--gl) padding-box, var(--g) border-box; background-size: 300% 100%, 300% 100%; }
+.lat { font: 400 14px "Inter"; color: #666; font-variant-numeric: tabular-nums; }
+.lat b { font-weight: 600; color: #111; }
+.keys { font-size: 13px; color: #999; margin-top: 10px; }
+kbd { font: 500 12px "Inter"; border: 1px solid #ddd; border-radius: 5px; padding: 1px 6px; color: #555; }
+
+/* ---------- The remote ---------- */
+.remote-col { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.remote { --hi: #f4f5f6; --mid: #dfe1e4; --lo: #b9bdc2; --edge: #9a9ea3; --ink: #6c7075; --cap: #d5d8db;
+  position: relative; width: 112px; height: 470px; border-radius: 30px; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, var(--edge) 0%, var(--lo) 4%, var(--mid) 12%, var(--hi) 34%, var(--mid) 62%, var(--hi) 84%, var(--lo) 96%, var(--edge) 100%);
+  background-blend-mode: soft-light, normal;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -2px 2px rgba(0,0,0,.12), 0 1px 0 rgba(0,0,0,.08), 0 24px 40px -16px rgba(0,0,0,.45), 0 6px 12px -6px rgba(0,0,0,.25); }
+.remote[data-finish="graphite"] { --hi: #5d6166; --mid: #45484c; --lo: #34373a; --edge: #26282a; --ink: #a4a8ad; --cap: #3d4044; }
+.remote[data-finish="lavender"] { --hi: #e4defb; --mid: #c9c0f1; --lo: #a99fd9; --edge: #8d83c0; --ink: #6b62a0; --cap: #bdb3ea; }
+.led { position: absolute; left: 50%; top: 22px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: rgba(0,0,0,.22); box-shadow: inset 0 1px 1px rgba(0,0,0,.3); transition: background .25s, box-shadow .25s; }
+.led.on { background: #b7a9ff; box-shadow: 0 0 6px 2px rgba(155,140,242,.8), 0 0 16px 4px rgba(111,185,138,.35); transition: none; }
+/* The ring is a turned part: a conic sheen gives the circular machining marks. */
+.ring { position: absolute; left: 50%; top: 52px; width: 90px; height: 90px; margin-left: -45px; border-radius: 50%;
+  background: repeating-radial-gradient(circle, rgba(0,0,0,.035) 0 .6px, transparent .6px 1.8px), conic-gradient(from 20deg, var(--mid), var(--hi), var(--lo), var(--hi), var(--mid), var(--hi), var(--lo), var(--hi), var(--mid));
+  box-shadow: 0 0 0 1.5px rgba(0,0,0,.18), inset 0 1px 1px rgba(255,255,255,.7), 0 1px 1px rgba(255,255,255,.6), inset 0 -1px 2px rgba(0,0,0,.15); }
+.ring button { position: absolute; width: 34px; height: 34px; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.ring button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3.5px; height: 3.5px; margin: -1.75px; border-radius: 50%; background: var(--ink); opacity: .55; }
+.ring .up { left: 28px; top: 0; } .ring .down { left: 28px; bottom: 0; } .ring .left { left: 0; top: 28px; } .ring .right { right: 0; top: 28px; }
+.ring .ok { left: 25px; top: 25px; width: 40px; height: 40px; background: radial-gradient(circle at 50% 35%, var(--mid), var(--hi) 55%, var(--mid)); box-shadow: inset 0 1.5px 2px rgba(0,0,0,.25), 0 1px 0 rgba(255,255,255,.7); }
+.ring .ok::after { display: none; }
+.ring.tilt-up { transform: perspective(300px) rotateX(5deg); } .ring.tilt-down { transform: perspective(300px) rotateX(-5deg); }
+.ring.tilt-left { transform: perspective(300px) rotateY(-5deg); } .ring.tilt-right { transform: perspective(300px) rotateY(5deg); }
+.ring .ok:active { box-shadow: inset 0 2.5px 4px rgba(0,0,0,.35); }
+.btns { position: absolute; left: 50%; top: 176px; width: 76px; margin-left: -38px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; }
+.btns button { width: 31px; height: 31px; justify-self: center; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 30%, var(--hi), var(--cap)); box-shadow: 0 0 0 1px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.75), 0 1.5px 1px rgba(0,0,0,.12); }
+.btns button:active, .ring button:active { transform: translateY(1px); }
+.btns button:active { box-shadow: 0 0 0 1px rgba(0,0,0,.2), inset 0 2px 3px rgba(0,0,0,.25); }
+.btns svg { width: 14px; height: 14px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vol { position: absolute; left: 50%; top: 292px; width: 26px; height: 64px; margin-left: -13px; border-radius: 13px; background: linear-gradient(var(--hi), var(--cap)); box-shadow: 0 0 0 1px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.75); display: flex; flex-direction: column; }
+.vol button { flex: 1; border: 0; background: none; cursor: pointer; font: 500 13px/1 "Inter"; color: var(--ink); }
+.etch { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: italic 400 14px "Newsreader", serif; color: var(--ink); opacity: .7; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+.finishes { display: flex; gap: 10px; }
+.finishes button { width: 20px; height: 20px; border-radius: 50%; border: 0; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+.finishes button.on { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #9b8cf2; }
+.finish-name { font: italic 400 14px "Newsreader", serif; color: #777; margin-top: -8px; }
+
+section.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 90px; }
+.notes h2 { font: 400 22px/1.2 "Newsreader", serif; margin-bottom: 14px; }
+.notes p, .notes li { font-size: 15px; color: #444; }
+.notes ul { padding-left: 18px; } .notes li { margin-bottom: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; color: #444; }
+td { padding: 6px 0; border-bottom: 1px solid #eee; } td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+tr:last-child td { border: 0; font-weight: 600; color: #111; }
+@media (max-width: 860px) {
+  .bench { grid-template-columns: 1fr; gap: 56px; }
+  .remote-col { order: 2; }
+  section.notes { grid-template-columns: 1fr; gap: 36px; margin-top: 64px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="/">home</a><a href="/tv">the living-room TV</a></nav>
+  <div class="tag">Living-room TV <b id="channel">staging</b></div>
+  <h1>Quiet Home, <span class="grad">two</span></h1>
+  <p class="lede">This is the TV's actual home screen, running here exactly as it will on the TV. Drive it with the remote, or with your keyboard.</p>
+
+  <div class="bench">
+    <div>
+      <div class="tv"><iframe id="screen" src="/tv-app/index.html" title="TV home screen"></iframe></div>
+      <div class="under">
+        <div class="pills" id="layouts"><span>Layout</span></div>
+        <div class="lat" id="lat">Press anything on the remote</div>
+      </div>
+      <div class="keys"><kbd>← ↑ → ↓</kbd> move &nbsp; <kbd>Enter</kbd> OK &nbsp; <kbd>Esc</kbd> back &nbsp; <kbd>H</kbd> home &nbsp; <kbd>M</kbd> menu &nbsp; <kbd>O</kbd> odds (hold Menu on the remote) &nbsp; <kbd>Space</kbd> play</div>
+    </div>
+
+    <div class="remote-col">
+      <div class="remote" id="remote" data-finish="raw">
+        <div class="led" id="led"></div>
+        <div class="ring" id="ring">
+          <button class="up" data-k="up" aria-label="Up"></button><button class="down" data-k="down" aria-label="Down"></button>
+          <button class="left" data-k="left" aria-label="Left"></button><button class="right" data-k="right" aria-label="Right"></button>
+          <button class="ok" data-k="ok" aria-label="OK"></button>
+        </div>
+        <div class="btns">
+          <button data-k="back" aria-label="Back"><svg viewBox="0 0 16 16"><path d="M6 3 2 7l4 4M2.5 7H10a4 4 0 0 1 0 8H8"/></svg></button>
+          <button data-k="home" aria-label="Home"><svg viewBox="0 0 16 16"><path d="M2.5 7.5 8 2.5l5.5 5M4 6.5V13.5h8V6.5"/></svg></button>
+          <button data-k="menu" aria-label="Menu, hold for odds"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h10"/></svg></button>
+          <button data-k="play" aria-label="Play or pause"><svg viewBox="0 0 16 16"><path d="M3 3.5v9l6-4.5zM11 4v8M14 4v8"/></svg></button>
+        </div>
+        <div class="vol"><button data-k="volup" aria-label="Volume up">+</button><button data-k="voldown" aria-label="Volume down">–</button></div>
+        <div class="etch">samarei</div>
+      </div>
+      <div class="finishes" id="finishes"></div>
+      <div class="finish-name" id="finishName"></div>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What's new</h2>
+      <ul>
+        <li>Yoga: four sessions with a figure that moves between poses, a breathing circle and a daily streak.</li>
+        <li>Your type and colors: Newsreader, Inter and the green, teal and lavender gradient on focus.</li>
+        <li>Three layouts to choose from.</li>
+        <li>One page runs on both the TV and this site, so what you see here is the build.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>The remote</h2>
+      <p>One aluminum extrusion cut to 150 mm, so the rounded sides come straight off the die with no machining. A single CNC pass cuts the ring and the key holes, then it's bead-blasted and anodized. The keys are one silicone mat with stamped aluminum caps and laser-etched icons. Inside, a Bluetooth chip pairs with the TV as a standard remote.</p>
+    </div>
+    <div>
+      <h2>Cost at 1,000 units</h2>
+      <table>
+        <tr><td>Extrusion, cut to length</td><td>$2.20</td></tr>
+        <tr><td>CNC pass, blast, anodize</td><td>$4.50</td></tr>
+        <tr><td>Keymat and aluminum caps</td><td>$1.20</td></tr>
+        <tr><td>Board and Bluetooth module</td><td>$3.80</td></tr>
+        <tr><td>Coin cell, end caps, screws</td><td>$1.10</td></tr>
+        <tr><td>Assembly</td><td>$2.00</td></tr>
+        <tr><td>About</td><td>$15</td></tr>
+      </table>
+    </div>
+  </section>
+</div>
+<script>
+const screen = document.getElementById("screen"), led = document.getElementById("led"), ring = document.getElementById("ring");
+const send = (k) => {
+  screen.contentWindow.postMessage({ press: k }, "*");
+  led.classList.add("on"); setTimeout(() => led.classList.remove("on"), 90);
+  if (["up", "down", "left", "right"].includes(k)) { ring.className = "ring tilt-" + k; setTimeout(() => (ring.className = "ring"), 120); }
+};
+// Hold Menu for 600 ms to show or hide the odds, like the real remote.
+let holdT, held;
+document.querySelectorAll("[data-k]").forEach((b) => {
+  b.addEventListener("pointerdown", () => {
+    held = false;
+    if (b.dataset.k === "menu") holdT = setTimeout(() => { held = true; send("menuhold"); }, 600);
+  });
+  b.addEventListener("pointerup", () => {
+    clearTimeout(holdT);
+    if (b.dataset.k === "menu" && held) return;
+    if (b.dataset.k.startsWith("vol")) return led.classList.add("on"), setTimeout(() => led.classList.remove("on"), 90);
+    send(b.dataset.k);
+  });
+});
+const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "ok", " ": "play", Escape: "back", Backspace: "back", h: "home", m: "menu", o: "menuhold" };
+addEventListener("keydown", (e) => { if (KEYS[e.key]) { e.preventDefault(); send(KEYS[e.key]); } });
+addEventListener("message", (e) => {
+  if (e.data?.latency != null) document.getElementById("lat").innerHTML = `Press to picture: <b>${e.data.latency.toFixed(0)} ms</b>`;
+});
+
+const FINISHES = { raw: ["#e6e8ea", "Raw, bead-blasted"], graphite: ["#45484c", "Graphite"], lavender: ["#c9c0f1", "Lavender"] };
+const remote = document.getElementById("remote");
+for (const [id, [c, name]] of Object.entries(FINISHES)) {
+  const b = Object.assign(document.createElement("button"), { title: name, ariaLabel: name });
+  b.style.background = c;
+  b.onclick = () => { remote.dataset.finish = id; document.querySelectorAll("#finishes button").forEach((x) => x.classList.toggle("on", x === b)); document.getElementById("finishName").textContent = name; };
+  document.getElementById("finishes").append(b);
+  if (id === "raw") b.click();
+}
+const LAYOUTS = { editorial: "Editorial", corner: "Corner", center: "Center" };
+for (const [id, name] of Object.entries(LAYOUTS)) {
+  const b = Object.assign(document.createElement("button"), { className: "pill", textContent: name });
+  b.onclick = () => { screen.contentWindow.postMessage({ layout: id }, "*"); document.querySelectorAll(".pill").forEach((x) => x.classList.toggle("on", x === b)); screen.focus(); };
+  document.getElementById("layouts").append(b);
+  if (id === (localStorage.layout || "editorial")) b.classList.add("on");
+}
+if (location.hostname === "www.samarei.com" || location.hostname === "samarei.com") document.getElementById("channel").textContent = "production";
+</script>
+</body>
+</html>
