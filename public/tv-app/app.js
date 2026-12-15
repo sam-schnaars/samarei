@@ -3,13 +3,22 @@
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => Object.assign(document.createElement(tag), { className: cls || "", innerHTML: html || "" });
 
+// Stand-in marks: the name in its brand color, set in one of four voices (caps, lowercase, serif, plain),
+// with an optional small second line after "|". The real TV passes each app's icon instead.
 const APPS = [
-  ["netflix", "Netflix", "#e50914"], ["youtube", "YouTube", "#ff3b3b"], ["disney", "Disney+", "#5b8cff"],
-  ["hulu", "Hulu", "#1ce783"], ["max", "Max", "#7d8cff"], ["prime", "Prime Video", "#36b8f0"],
-  ["yttv", "YouTube TV", "#ff3b3b"], ["spotify", "Spotify", "#1ed760"], ["twitch", "Twitch", "#a970ff"],
-  ["plex", "Plex", "#ebaf00"], ["appletv", "Apple TV", "#ffffff"], ["peacock", "Peacock", "#ffffff"],
-  ["silk", "Silk", "#7fc6ff"], ["settings", "Settings", "#ffffff"],
-].map(([id, name, color]) => ({ id, name, color }));
+  ["netflix", "Netflix", "#e50914", "caps NETFLIX"], ["youtube", "YouTube", "#ff3b3b", "YouTube"], ["disney", "Disney+", "#6f9bff", "serif Disney+"],
+  ["hulu", "Hulu", "#1ce783", "low hulu"], ["max", "Max", "#8e9bff", "caps MAX"], ["prime", "Prime Video", "#36b8f0", "low prime|video"],
+  ["yttv", "YouTube TV", "#ff3b3b", "YouTube|TV"], ["spotify", "Spotify", "#1ed760", "Spotify"], ["twitch", "Twitch", "#a970ff", "low twitch"],
+  ["plex", "Plex", "#ebaf00", "caps PLEX"], ["appletv", "Apple TV", "#f2f2f2", "Apple TV"], ["peacock", "Peacock", "#f2f2f2", "low peacock"],
+  ["silk", "Silk", "#7fc6ff", "serif Silk"], ["settings", "Settings", "#c8c8c8", "Settings"],
+].map(([id, name, color, mark]) => ({ id, name, color, mark }));
+// Short words set larger and long ones smaller, but only partway, so every mark carries about the same weight.
+const WIDTH = { caps: .78, low: .56, serif: .47, plain: .6 };
+function markHtml(a) {
+  const [voice, text] = /^(caps|low|serif) /.test(a.mark) ? a.mark.split(/ (.*)/) : ["plain", a.mark || a.name];
+  const [main, sub] = text.split("|"), size = Math.round(Math.min(36, Math.max(24, 30 * (150 / (main.length * WIDTH[voice] * 30)) ** .4)));
+  return `<span class="mark ${voice}" style="color:${a.color};font-size:${size}px">${main}${sub ? `<small>${sub}</small>` : ""}</span>`;
+}
 const ART = [
   ["https://commons.wikimedia.org/wiki/Special:FilePath/Tsunami_by_hokusai_19th_century.jpg?width=1920", "The Great Wave off Kanagawa", "Hokusai · sent by Rudra"],
   ["https://uploads6.wikiart.org/images/edward-hopper/nighthawks.jpg", "Nighthawks", "Edward Hopper, 1942"],
@@ -28,21 +37,23 @@ const tv = window.Tv
 
 // ---------- Yoga: poses are 11 joints in a 100x100 box, drawn as one gradient line ----------
 // head, neck, hip, left knee, left foot, right knee, right foot, left elbow, left hand, right elbow, right hand
+// Side views face left. One body throughout: head 11 above the shoulders, torso 27, thigh and shin 19,
+// upper arm and forearm 13, feet on the ground at y=90.
 const P = {
   mountain: "50 14 50 25 50 52 48 71 48 90 52 71 52 90 46 38 45 51 54 38 55 51",
-  salute: "50 15 50 26 50 53 48 71 48 90 52 71 52 90 45 15 47 3 55 15 53 3",
-  fold: "40 80 45 69 56 50 55 70 55 90 57 70 57 90 43 80 45 90 45 80 47 90",
-  lift: "33 47 43 50 56 50 55 70 55 90 57 70 57 90 44 60 50 70 46 60 52 70",
-  plank: "16 58 25 62 54 70 69 78 84 88 70 78 85 88 25 76 25 90 27 76 27 90",
-  cobra: "29 51 36 61 60 86 74 88 88 90 75 88 89 90 40 76 36 90 42 76 38 90",
-  dog: "31 77 37 67 56 38 66 63 76 90 68 63 78 90 29 78 22 90 31 78 24 90",
-  child: "27 86 38 83 68 78 52 90 78 90 53 90 79 90 24 87 12 90 26 87 14 90",
-  warrior: "52 15 52 26 52 54 32 70 28 90 67 72 80 90 36 27 20 27 68 27 84 27",
-  tree: "50 14 50 25 50 52 50 71 50 90 63 64 52 67 45 12 50 2 55 12 50 2",
-  seated: "50 40 50 51 50 82 34 86 56 90 66 86 44 90 40 66 36 80 60 66 64 80",
-  table: "23 57 32 60 68 60 68 90 86 90 70 90 88 90 32 75 32 90 34 75 34 90",
-  seatfold: "28 69 37 72 62 86 44 86 22 88 45 86 23 88 30 80 22 84 31 80 23 84",
-  rest: "13 86 24 86 52 86 68 87 86 88 68 86 86 86 34 88 44 89 34 87 44 88",
+  salute: "50 14 50 25 50 52 48 71 48 90 52 71 52 90 42 15 45 3 58 15 55 3",
+  fold: "44 82 47 72 58 52 54 71 56 90 56 71 58 90 51 81 55 89 53 81 57 89",
+  lift: "26 64 36 62 58 52 57 71 57 90 59 71 59 90 44 72 55 77 46 72 57 77",
+  plank: "16 57 26 62 50 74 67 82 84 90 68 81 85 89 26 76 26 90 28 76 28 90",
+  cobra: "30 57 35 68 55 87 71 88 88 89 72 87 89 88 42 79 36 89 44 79 38 89",
+  dog: "37 83 40 72 60 54 65 72 71 90 67 72 73 90 30 81 21 90 32 81 23 90",
+  child: "31 83 40 82 64 80 48 88 67 89 50 88 69 89 28 88 15 89 30 88 17 89",
+  warrior: "52 22 52 33 52 60 40 75 29 90 69 70 70 90 39 33 26 33 65 33 78 33",
+  tree: "50 14 50 25 50 52 50 71 50 90 65 66 51 62 42 15 49 3 58 15 51 3",
+  seated: "50 44 50 55 50 82 33 85 56 89 67 85 44 89 41 66 35 80 59 66 65 80",
+  table: "21 62 31 66 58 68 58 88 77 89 60 88 79 89 31 78 31 90 33 78 33 90",
+  seatfold: "39 75 48 72 68 86 49 87 30 88 49 88 30 89 42 82 32 87 44 82 34 87",
+  rest: "14 85 25 87 52 87 70 87 88 88 70 88 88 89 37 88 49 89 37 89 49 89",
 };
 const POSE = {
   mountain: ["Mountain", "Tadasana", "Feet hip-width. Let the crown of your head float up and your shoulders fall away from your ears."],
@@ -71,7 +82,13 @@ const SESSIONS = [
   return { name, steps, min: Math.round(steps.reduce((a, s) => a + s.secs, 0) / 60) };
 });
 
-const pts = (key, flip) => P[key].split(" ").map((v, i) => (flip && i % 2 === 0 ? 100 - v : +v));
+// A pose's points, mirrored if asked, then moved so its bounding box (head included) sits in the middle of the circle.
+function pts(key, flip) {
+  const p = P[key].split(" ").map((v, i) => (flip && i % 2 === 0 ? 100 - v : +v));
+  const xs = p.filter((_, i) => i % 2 === 0), ys = p.filter((_, i) => i % 2);
+  const dx = 50 - (Math.min(...xs, p[0] - 5.2) + Math.max(...xs, p[0] + 5.2)) / 2, dy = 50 - (Math.min(...ys, p[1] - 5.2) + Math.max(...ys)) / 2;
+  return p.map((v, i) => v + (i % 2 ? dy : dx));
+}
 function drawFigure(p) {
   const j = (i) => `${p[i * 2]} ${p[i * 2 + 1]}`;
   $("#figure path").setAttribute("d", `M${j(1)}L${j(2)}M${j(3)}L${j(2)}L${j(5)}M${j(4)}L${j(3)}M${j(6)}L${j(5)}M${j(8)}L${j(7)}L${j(1)}L${j(9)}L${j(10)}`);
@@ -91,11 +108,20 @@ function morphTo(next) {
 
 let yoga = null; // { s: session, i: step index, left: seconds left in step, paused }
 function startYoga(s) {
-  yoga = { s, i: -1, left: 0, paused: false };
-  $("#yoga").hidden = false; $("#yoga").className = "";
+  const y = yoga = { s, i: -1, left: 0, paused: false, lead: true };
+  $("#yoga").hidden = false; $("#yoga").className = "lead";
   $("#segs").innerHTML = s.steps.map(() => "<i></i>").join("");
   goStep(0);
+  // 3, 2, 1 in the circle while the figure settles into the first pose; OK or ▶ starts right away.
+  const count = (n) => {
+    if (yoga !== y || !y.lead) return;
+    if (!n) return startNow();
+    $("#count").replaceChildren(el("span", "", n));
+    setTimeout(() => count(n - 1), 1000);
+  };
+  count(3);
 }
+function startNow() { yoga.lead = false; $("#yoga").classList.remove("lead"); $("#count").replaceChildren(); tickYoga(0); }
 function goStep(i) {
   const s = yoga.s;
   if (i >= s.steps.length) return endYoga();
@@ -114,7 +140,7 @@ function goStep(i) {
 }
 function tickYoga(dt) {
   if (!yoga || yoga.done) return;
-  if (!yoga.paused) yoga.left -= dt;
+  if (!yoga.paused && !yoga.lead) yoga.left -= dt;
   if (yoga.left <= 0) return goStep(yoga.i + 1);
   const st = yoga.s.steps[yoga.i], l = Math.ceil(yoga.left);
   $("#left").textContent = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")}`;
@@ -145,7 +171,7 @@ const state = { r: 0, col: [0, 0, 0, 0], menu: null, odds: false, layout: localS
 let rows = [];
 function buildRows() {
   const apps = tv.apps(), byId = Object.fromEntries(apps.map((a) => [a.id, a]));
-  const appTile = (a, sub) => ({ html: a.icon ? `<img src="${a.icon}" alt="">` : `<span class="name" style="color:${a.color}">${a.name}</span>`, sub: sub || a.name, go: () => tv.launch(a.id) });
+  const appTile = (a, sub) => ({ cls: "app", style: `--c:${a.color || "#fff"}`, html: a.icon ? `<img src="${a.icon}" alt="">` : markHtml(a), sub: sub || a.name, go: () => tv.launch(a.id) });
   rows = [
     { title: "", tiles: ["netflix", "yttv", "youtube", "disney", "hulu", "max"].map((id) => byId[id]).filter(Boolean).map((a) => appTile(a)) },
     { title: "Jump back in", tiles: tv.recents().map((a) => appTile(a, `${a.name} · ${a.ago}`)) },
@@ -156,17 +182,24 @@ function buildRows() {
   for (const r of rows) {
     const row = el("section", "row", `<h3>${r.title}</h3>`), box = el("div", "tiles");
     r.el = box;
-    r.tiles.forEach((t) => box.append(t.el = el("div", `tile ${t.cls || ""}`, `${t.html}<span class="sub">${t.sub}</span>`)));
+    for (const t of r.tiles) {
+      box.append(t.el = el("div", `tile ${t.cls || ""}`, `${t.html}<span class="sub">${t.sub}</span>`));
+      if (t.style) t.el.style.cssText = t.style;
+    }
     row.append(box); $("#rows").append(row);
   }
+  rows.forEach((r) => (r.top = r.el.parentElement.offsetTop));
 }
+const ring = Object.assign(el("b", "", "<i></i>"), { id: "ring" }), ringT0 = performance.now();
+let focused = null;
 function paintFocus() {
-  document.querySelectorAll(".tile.on").forEach((t) => t.classList.remove("on"));
-  const r = rows[state.r], c = state.col[state.r] = Math.min(state.col[state.r], r.tiles.length - 1);
-  r.tiles[c].el.classList.add("on");
+  const r = rows[state.r], c = state.col[state.r] = Math.min(state.col[state.r], r.tiles.length - 1), t = r.tiles[c].el;
+  if (t !== focused) {
+    focused?.classList.remove("on"); t.classList.add("on"); t.append(ring); focused = t;
+    ring.firstChild.style.animationDelay = `${-((performance.now() - ringT0) % 12000)}ms`; // keeps the drift where it was
+  }
   r.el.style.transform = `translateX(${-Math.max(0, c - 5) * 286}px)`;
-  const rowTop = r.el.parentElement.offsetTop;
-  $("#rows").style.transform = `translateY(${state.r ? 300 - 768 - rowTop + 40 : 0}px)`;
+  $("#rows").style.transform = `translateY(${state.r ? 300 - 768 - r.top + 40 : 0}px)`;
   document.body.classList.toggle("deep", state.r > 0);
 }
 
@@ -179,10 +212,11 @@ const MENU = () => [
   ["Inputs", "", () => tv.action("inputs")], ["Wi-Fi", "", () => tv.action("wifi")],
   ["Settings", "", () => tv.action("settings")], ["Lame mode", "", () => { closeMenu(); tv.action("lame"); }],
 ];
-function openMenu(i = 0) {
+function openMenu(i = 0, rebuild = true) {
   state.menu = i; const m = $("#menu"); m.hidden = false;
-  m.querySelector("ul").innerHTML = MENU().map(([t, v], k) => `<li class="${k === i ? "on" : ""}"><span>${t}</span><small>${v}</small></li>`).join("");
-  m.querySelector("li.on span").classList.add("grad");
+  if (rebuild) m.querySelector("ul").innerHTML = MENU().map(([t, v]) => `<li><span>${t}</span><small>${v}</small></li>`).join("");
+  m.querySelector("li.on")?.classList.remove("on"); m.querySelector("li .grad")?.classList.remove("grad");
+  const li = m.querySelectorAll("li")[i]; li.classList.add("on"); li.firstChild.classList.add("grad");
 }
 function closeMenu() { state.menu = null; $("#menu").hidden = true; }
 
@@ -217,6 +251,7 @@ function handle(k) {
   if (yoga) {
     if (k === "back") return stopYoga();
     if (yoga.done) return k === "ok" && stopYoga();
+    if (yoga.lead) return (k === "ok" || k === "play" || k === "right") && startNow();
     if (k === "ok" || k === "play") { yoga.paused = !yoga.paused; return tickYoga(0); }
     if (k === "right") return goStep(yoga.i + 1);
     if (k === "left") return goStep(yoga.left < yoga.s.steps[yoga.i].secs - 3 ? yoga.i : yoga.i - 1);
@@ -224,7 +259,7 @@ function handle(k) {
   }
   if (state.menu !== null) {
     const n = MENU().length;
-    if (k === "up" || k === "down") return openMenu((state.menu + (k === "up" ? n - 1 : 1)) % n);
+    if (k === "up" || k === "down") return openMenu((state.menu + (k === "up" ? n - 1 : 1)) % n, false);
     if (k === "ok") return MENU()[state.menu][2]();
     if (k === "back" || k === "menu") return closeMenu();
     return;
@@ -252,7 +287,8 @@ function greet() {
   let n = 0; const total = head.length + part.length + tail.length;
   const type = () => {
     const a = Math.min(n, head.length), b = Math.min(Math.max(n - head.length, 0), part.length), c = Math.max(n - head.length - part.length, 0);
-    $("#greet").innerHTML = `${head.slice(0, a)}<span class="grad">${part.slice(0, b)}</span>${tail.slice(0, c)}`;
+    const w = part.slice(0, b);
+    $("#greet").innerHTML = `${head.slice(0, a)}<span class="xgrad"><span>${w}</span><span>${w}</span></span>${tail.slice(0, c)}`;
     if (n++ < total) setTimeout(type, 45);
   };
   type();

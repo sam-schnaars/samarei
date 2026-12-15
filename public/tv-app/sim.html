@@ -6,10 +6,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiet Home, two · samarei</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Inter:wght@400;500;600&display=swap">
 <style>
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 300 400; font-display: swap; src: url(/tv-app/fonts/newsreader.woff2) format("woff2"); }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 300 400; font-display: swap; src: url(/tv-app/fonts/newsreader-italic.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 300 600; font-display: swap; src: url(/tv-app/fonts/inter.woff2) format("woff2"); }
 :root { --g: linear-gradient(100deg, #6fb98a 0%, #36a3a0 33%, #9b8cf2 66%, #6fb98a 100%); --gl: linear-gradient(100deg, #d6eedd 0%, #c9ebe8 33%, #e3ddfc 66%, #d6eedd 100%); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font: 400 16px/1.55 "Inter", system-ui, sans-serif; color: #111; background: #fff; -webkit-font-smoothing: antialiased; }
@@ -82,11 +82,19 @@ section.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px;
 table { width: 100%; border-collapse: collapse; font-size: 14px; color: #444; }
 td { padding: 6px 0; border-bottom: 1px solid #eee; } td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 tr:last-child td { border: 0; font-weight: 600; color: #111; }
+/* Phones: the TV, the remote right under it, then the layout pills. Keyboard hints only where there's a keyboard. */
 @media (max-width: 860px) {
-  .bench { grid-template-columns: 1fr; gap: 56px; }
-  .remote-col { order: 2; }
+  .wrap { padding-top: 22px; }
+  nav { margin-bottom: 40px; }
+  .bench { grid-template-columns: 1fr; gap: 0; margin-top: 30px; }
+  .bench > div:first-child { display: contents; }
+  .tv { order: 1; border-radius: 8px; padding: 5px; }
+  .remote-col { order: 2; margin-top: 44px; }
+  .under { order: 3; flex-direction: column; gap: 12px; margin-top: 36px; }
+  .keys { display: none; }
   section.notes { grid-template-columns: 1fr; gap: 36px; margin-top: 64px; }
 }
+@media (hover: none) { .keys { display: none; } }
 </style>
 </head>
 <body>
