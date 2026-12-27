@@ -1,8 +1,7 @@
 // Shared by /api/art (Sam's agents and the TV) and /api/submit (the public form). Files under api/_lib
 // are not deployed as routes.
 import { head, list, put } from "@vercel/blob";
-import sharp from "sharp";
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 export type Item = {
   id: string;
@@ -89,38 +88,6 @@ export async function download(url: string): Promise<Buffer> {
 
 export function decodeBase64(data: string): Buffer {
   return Buffer.from(data.replace(/^data:[^,]+,/, ""), "base64");
-}
-
-/**
- * Resizes to fit 1920x1080 (re-encoding also strips metadata like location), stores the picture and its
- * details in the Blob store, and returns the new item. Throws "not an image" for unreadable input.
- */
-export async function addPicture(
-  input: Buffer,
-  fields: Omit<Item, "id" | "image" | "width" | "height" | "addedAt">,
-): Promise<Item> {
-  let jpeg: Buffer;
-  let info: sharp.OutputInfo;
-  try {
-    ({ data: jpeg, info } = await sharp(input, { failOn: "none", limitInputPixels: 300_000_000 })
-      .rotate()
-      .resize({ width: 1920, height: 1080, fit: "inside", withoutEnlargement: true })
-      .flatten({ background: "#000000" })
-      .jpeg({ quality: 86, mozjpeg: true })
-      .toBuffer({ resolveWithObject: true }));
-  } catch {
-    throw new Error("not an image");
-  }
-  const id = `${Date.now().toString(36)}-${randomBytes(3).toString("hex")}`;
-  const image = await put(`images/${id}.jpg`, jpeg, { access: "public", contentType: "image/jpeg", addRandomSuffix: true });
-  const item: Item = { ...fields, id, image: image.url, width: info.width, height: info.height, addedAt: new Date().toISOString() };
-  await put(`items/${id}.json`, JSON.stringify(item), {
-    access: "public",
-    contentType: "application/json",
-    addRandomSuffix: false,
-  });
-  await bumpVersion(id);
-  return item;
 }
 
 /**

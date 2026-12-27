@@ -98,5 +98,13 @@
         "hostname": "uploads6.wikiart.org"
       }
     ]
+  },
+  "functions": {
+    "api/art.ts": {
+      "excludeFiles": "node_modules/@img/*musl*/**"
+    },
+    "api/submit.ts": {
+      "excludeFiles": "node_modules/@img/*musl*/**"
+    }
   }
 }
