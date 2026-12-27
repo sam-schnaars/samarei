@@ -53,18 +53,18 @@ const projects: Project[] = [
     title: "sammy word",
     blurb: "A game of the day for your group chat, inside iMessage.",
     details: [
-      "Play without leaving Messages; your score drops into the chat as pixel art so friends can try to beat it.",
-      "Word Hunt, Flag Match, Deep Cut and Scroll Recall, plus a featured daily game and streaks.",
+      "Ten daily games: Word Hunt, Flag Match, Space Facts, Synillion, Random Cafe, Book Club, Screenplay and more, with streaks to keep with friends.",
+      "Play right in Messages, where your score drops into the chat for friends to beat, or play online.",
     ],
-    cta: "play in messages",
-    href: "/sammyword",
+    cta: "play online",
+    href: "/mobile",
     appStore: "https://apps.apple.com/us/app/sammy-word/id6785103180",
     visual: {
       kind: "image",
       src: "/projects/sammyword.webp",
-      alt: "Sammy Word's pixel-art game menu: Word Hunt, Flag Match, Deep Cut and Scroll Recall",
+      alt: "Sammy Word's home screen: today's game of the day, Word Hunt, then Flag Match, Caption the Art, Space Facts, Book Club and Screenplay",
       portrait: true,
-      bg: "#1c1838",
+      bg: "#ffffff",
     },
   },
   {
@@ -147,6 +147,30 @@ const projects: Project[] = [
     visual: { kind: "text", label: "words for words" },
   },
 ];
+
+// A small speech bubble beside "download it for iMessage" (our own glyph, not Apple's Messages icon).
+function MessageBubble() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0">
+      <path d="M8 2C4.1 2 1 4.5 1 7.6c0 1.8 1 3.3 2.6 4.3L3 14.5l3-1.6c.6.1 1.3.2 2 .2 3.9 0 7-2.5 7-5.5S11.9 2 8 2z" fill="#36a3a0" />
+    </svg>
+  );
+}
+
+// Sammy Word's buttons pop a little pixel Sammy and some game icons on click (/sammyword/burst.js,
+// loaded after the page is idle so it never touches first paint).
+const SAMMY_BURST_URL = "/sammyword/burst.js"; // served from public/, so the bundler leaves it alone
+let sammyBurst = false;
+function useSammyBurst() {
+  useEffect(() => {
+    if (sammyBurst) return;
+    sammyBurst = true;
+    const load = () => import(/* @vite-ignore */ SAMMY_BURST_URL).then((m) => m.install()).catch(() => (sammyBurst = false));
+    const idle = (window as Window & { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
+    if (idle) idle(load);
+    else setTimeout(load, 1200);
+  }, []);
+}
 
 // One phone frame for every portrait visual (the drone video, Sammy Word), so they match exactly:
 // same 9:16 shape, bezel, corner radius and shadow, with the picture filling the screen.
@@ -258,6 +282,7 @@ function VisualBlock({ v, compact }: { v: Visual; compact?: boolean }) {
 }
 
 export default function Projects() {
+  useSammyBurst();
   const { toolSlug } = useParams<{ toolSlug: string }>();
   const navigate = useNavigate();
   const openSlug = toolSlug && getToolBySlug(toolSlug) ? toolSlug : null;
@@ -358,14 +383,18 @@ export default function Projects() {
                       {d}
                     </p>
                   ))}
-                  <a {...link} className="grad-btn inline-block mt-6 px-6 py-2 text-lg">
+                  <a
+                    {...link}
+                    {...(p.appStore ? { target: "_blank", rel: "noreferrer", "data-sammy-burst": "" } : {})}
+                    className="grad-btn inline-block mt-6 px-6 py-2 text-lg"
+                  >
                     <span className="grad-text">
                       {isOpen ? "close" : p.cta} {isOpen ? "×" : p.tool ? "↓" : "→"}
                     </span>
                   </a>
                   {p.appStore && (
                     <div className="mt-4 flex items-center gap-3">
-                      <a href={p.appStore} target="_blank" rel="noreferrer" className="inline-block">
+                      <a href={p.appStore} target="_blank" rel="noreferrer" className="inline-block" data-sammy-burst="">
                         <img
                           src={APP_STORE_BADGE}
                           alt="Download on the App Store"
@@ -376,7 +405,9 @@ export default function Projects() {
                           className="block h-10 w-[120px] object-contain"
                         />
                       </a>
-                      <span className="font-sans text-sm text-gray-500">available on the App Store</span>
+                      <span className="font-sans text-sm text-gray-500 inline-flex items-center gap-1.5">
+                        <MessageBubble /> or download it for iMessage
+                      </span>
                     </div>
                   )}
                 </div>

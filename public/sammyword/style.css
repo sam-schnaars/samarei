@@ -1,18 +1,39 @@
-:root{--bg:#0b0a1f;--panel:#241e4a;--ink:#0a0818;--cream:#f6eedc;--muted:#b4abe0;--gold:#ffc94a;--green:#7be89a}
+/* Sammy Word's pages on samarei.com, in the samarei look: white, Newsreader
+   serif, the green → teal → lavender gradient, super round cards. */
+:root{--creative-gradient:linear-gradient(100deg,#6fb98a 0%,#36a3a0 33%,#9b8cf2 66%,#6fb98a 100%);--creative-gradient-light:linear-gradient(100deg,#d6eedd 0%,#c9ebe8 33%,#e3ddfc 66%,#d6eedd 100%);--ink:#111;--body:#3f3f46;--mute:#71717a;--line:#e4e4e7}
 *{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;color:var(--cream);font:16px/1.6 "Inter",system-ui,-apple-system,sans-serif;
-  background:linear-gradient(#0b0a1f 0,#161335 45%,#2b2052 100%) fixed;min-height:100vh}
-.wrap{max-width:720px;margin:0 auto;padding:40px 16px 64px}
-h1,h2,.pix{font-family:"Press Start 2P",monospace;letter-spacing:.02em;line-height:1.5}
-h1{color:var(--gold);font-size:22px;text-shadow:3px 3px 0 #8a4b12;margin:0 0 6px}
-h2{font-size:13px;color:var(--gold);margin:32px 0 10px}
-.sub{color:var(--muted);margin:0 0 28px}
-.box{background:var(--panel);border:4px solid var(--ink);box-shadow:6px 6px 0 rgba(0,0,0,.5),inset 4px 4px 0 #3d3478,inset -4px -4px 0 #171236;padding:22px 22px 18px;margin:0 0 22px}
-a{color:var(--gold)}
-ul{padding-left:20px}
-li{margin:4px 0}
-.muted{color:var(--muted);font-size:14px}
-nav{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 30px;font-size:11px}
-nav a{font-family:"Press Start 2P",monospace;text-decoration:none}
-.btn{display:inline-block;background:#3fbf6f;color:var(--cream);text-decoration:none;font-family:"Press Start 2P",monospace;font-size:12px;padding:14px 18px;border:3px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.5),inset 3px 3px 0 #86efa6,inset -3px -3px 0 #1f7f45;text-shadow:2px 2px 0 var(--ink)}
+html{background:#fff}
+body{margin:0;color:var(--body);font:16px/1.65 "Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 72px}
+nav{display:flex;gap:20px;align-items:baseline;margin:0 0 44px;font-size:14px}
+nav a{color:var(--mute);text-decoration:none}
+nav a:hover,nav a[aria-current]{color:var(--ink)}
+nav .home{margin-right:auto;font:500 18px "Newsreader",Georgia,serif;color:var(--ink)}
+h1,h2,h3{font-family:"Newsreader",Georgia,serif;font-weight:400;color:var(--ink);margin:0}
+h1{font-size:40px;line-height:1.1;letter-spacing:-.01em}
+h2{font-size:24px;margin:48px 0 14px}
+.grad{background:var(--creative-gradient);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:drift 6s linear infinite}
+@keyframes drift{to{background-position:200% 0}}
+.sub{font-size:18px;color:var(--body);margin:10px 0 0}
+.hero{display:flex;gap:22px;align-items:center}
+.hero img.icon{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 24px rgba(20,16,46,.12),0 0 0 1px rgba(0,0,0,.06);flex:none}
+.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:30px 0 8px}
+.grad-btn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:999px;font:500 17px "Newsreader",Georgia,serif;color:var(--ink);text-decoration:none;background:#fff;isolation:isolate}
+.grad-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--creative-gradient);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:-1}
+.grad-btn:hover,.grad-btn:focus-visible{background:var(--creative-gradient-light);background-size:200% 100%;animation:drift 6s linear infinite}
+.grad-btn:active{transform:scale(.98)}
+.badge img{display:block;height:44px;width:auto}
+.note{display:flex;align-items:flex-start;gap:8px;color:var(--mute);font-size:14px;margin:0}
+.note svg{flex:none;margin-top:3px}
+.card{border:1px solid var(--line);border-radius:26px;padding:22px 24px;margin:0 0 14px;background:#fff}
+.card p{margin:0 0 10px}.card p:last-child{margin:0}
+.games{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:0;padding:0;list-style:none}
+.games li{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin:0}
+.games img{width:30px;height:30px;image-rendering:pixelated;flex:none;margin-top:2px}
+.games b{display:block;font:500 17px "Newsreader",Georgia,serif;color:var(--ink)}
+.games span{display:block;font-size:13.5px;line-height:1.45;color:var(--mute)}
+ol,ul{padding-left:22px;margin:0}li{margin:5px 0}
+a{color:#2a8b88}
+.muted{color:var(--mute);font-size:14px;margin-top:36px}
+@media (max-width:560px){h1{font-size:34px}.games{grid-template-columns:1fr}.hero img.icon{width:68px;height:68px;border-radius:16px}}
+@media (prefers-reduced-motion:reduce){.grad,.grad-btn:hover{animation:none}}

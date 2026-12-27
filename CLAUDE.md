@@ -53,6 +53,8 @@ This section is a living record of Sam's design preferences.
 ### Projects list
 - Only the three headline projects get the big alternating layout, in this order: drone sim, living-room TV, Sammy Word. Everything else is a small card in a grid (two across on phones, three on desktop), hardest to easiest (`FEATURED` in `src/Pages/Projects.tsx`).
 - Sammy Word is live on the App Store: its featured card shows Apple's official black "Download on the App Store" badge (hotlinked from Apple's marketing toolbox, unmodified, as Apple's guidelines ask) linking to the product page, with "available on the App Store" beside it (`appStore` in `src/Pages/Projects.tsx`).
+- The Sammy Word card's main button is "play online" (opens `/mobile`, the web version, in a new tab), with the App Store badge and "or download it for iMessage" beside a small speech-bubble glyph (our own drawing, not Apple's Messages icon). Clicking either pops a little pixel Sammy and a ring of the app's 8x8 game icons (`public/sammyword/burst.js`, `bursts.json` copied from sammy-word; loaded on idle, never blocks the click).
+- `/sammyword` (and its support and privacy pages) use the samarei look, not the old dark pixel one: white, Newsreader, the gradient, super round cards, the S app icon (`public/sammyword/style.css`). Sam's app icon is his site's Times New Roman "S", black on white.
 - Every portrait visual uses the one shared phone frame (`PHONE` in `src/Pages/Projects.tsx`): 9:16, same bezel, radius and shadow, picture filling the screen. Sam noticed when the drone and Sammy Word phones didn't match.
 
 ### Art gallery
